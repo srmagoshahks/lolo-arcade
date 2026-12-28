@@ -130,13 +130,6 @@ if($('save-player'))$('save-player').onclick=()=>{
  const inp=$('global-name'),err=$('player-err')
  const raw=(inp.value||'').trim()
  if(!raw){err.textContent='Escribí tu nombre o apodo.';return}
- const cur=getPlayer().toLowerCase()
- const key=raw.toLowerCase()
- // Solo bloquea si OTRO jugador ya usa ese nombre en algún Top 10
- if(key!==cur){
-  const taken=names.some((_,i)=>getTop(i).some(e=>(e.name||'').trim().toLowerCase()===key))
-  if(taken){err.textContent='Ese nombre ya lo usa otro jugador. Elegí otro.';return}
- }
  setPlayer(raw)
  if(err)err.textContent=''
  renderPlayerBar()
