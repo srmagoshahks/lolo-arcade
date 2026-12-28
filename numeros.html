@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Lolo Números</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;color:#122a5a;font:900 16px 'Trebuchet MS',Arial,sans-serif;background:linear-gradient(180deg,#59c6ff 0%,#a9e4ff 55%,#dff6ff 82%,#bfe8a8 100%);min-height:100dvh;display:flex;flex-direction:column;align-items:center}
+header{width:100%;max-width:780px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;flex-wrap:wrap}
+button,.btn{cursor:pointer;font:inherit;color:#122a5a;background:linear-gradient(#fff58c,#ffda28 58%,#ffac14);border:3px solid #122a5a;border-radius:50px;padding:8px 16px;box-shadow:inset 0 2px 0 #fffc,0 3px 0 #122a5a;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.alt{background:linear-gradient(#ffffff,#d8f0ff)}
+button:active,.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #122a5a}
+.title{font-size:clamp(18px,3.6vw,25px);background:linear-gradient(#fff28f,#ffca32);border:3px solid #122a5a;border-radius:18px;padding:5px 16px;box-shadow:0 3px 0 #122a5a}
+.pill{background:linear-gradient(#fffef4,#ffe998);border:2.5px solid #122a5a;border-radius:24px;padding:6px 12px;box-shadow:0 2px 0 #122a5a;font-size:14px}
+main{width:min(95vw,760px);padding:8px 0 36px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.section-lbl{font-size:clamp(15px,3vw,18px);color:#122a5a;margin:4px 0 0;background:#fffef4cc;border:2px solid #122a5a;border-radius:20px;padding:4px 14px}
+.diffs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%}
+.diff-btn{padding:8px 16px;font-size:14px;border-width:2.5px;background:linear-gradient(#fffef8,#e3f4ff);box-shadow:0 3px 0 #122a5a26}
+.diff-btn.active{background:linear-gradient(#fff58c,#ffcb2f);box-shadow:0 3px 0 #122a5a}
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:100%}
+@media(max-width:480px){.modes{grid-template-columns:1fr}}
+.mode-card{border-radius:24px;padding:18px 12px;flex-direction:column;gap:6px;font-size:18px;border-width:3px;box-shadow:0 6px 0 #122a5a26;color:#122a5a}
+.mode-card .ico{font-size:44px;line-height:1.05}
+.mode-card small{font-size:12px;color:#2e4c7d;background:#fffef4cc;border-radius:12px;padding:2px 8px}
+.m0{background:linear-gradient(180deg,#fffef4,#ffe68a)}
+.m1{background:linear-gradient(180deg,#fffef4,#b5e8ff)}
+.m2{background:linear-gradient(180deg,#fffef4,#c4f0b2)}
+.m3{background:linear-gradient(180deg,#fffef4,#ffc2d4)}
+#play{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.play-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.card-box{width:100%;background:linear-gradient(180deg,#fffef8,#eef8ff);border:3.5px solid #122a5a;border-radius:28px;padding:20px 14px;box-shadow:0 7px 0 #122a5a26;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.prompt{font-size:clamp(18px,3.8vw,23px);margin:0}
+.items-grid{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;max-width:520px;padding:10px;background:#fffef4;border:2.5px dashed #122a5a55;border-radius:22px}
+.item-btn{position:relative;font-size:clamp(34px,7.5vw,52px);line-height:1;padding:6px;background:transparent;border:2px solid transparent;box-shadow:none;border-radius:14px;cursor:pointer}
+.item-btn.counted{background:#fff58c88;border-color:#122a5a;transform:scale(1.06)}
+.item-btn .badge{position:absolute;top:-6px;right:-6px;background:#122a5a;color:#ffe666;border-radius:50%;width:22px;height:22px;font-size:12px;display:grid;place-items:center}
+.eq-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;font-size:clamp(28px,6.5vw,44px)}
+.eq-group{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:210px;padding:8px 12px;background:#fffef4;border:2.5px solid #122a5a;border-radius:18px;font-size:clamp(24px,5.2vw,34px)}
+.crossed{opacity:.38;text-decoration:line-through;filter:grayscale(.5)}
+.big-word{font-size:clamp(34px,8vw,54px);color:#122a5a;background:#fff6a8;border:3px solid #122a5a;border-radius:20px;padding:6px 26px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:460px}
+.choice{border-radius:22px;padding:16px 10px;font-size:clamp(30px,7vw,44px);min-height:80px;background:linear-gradient(#ffffff,#e4f4ff);border-width:3px}
+.choice.ok{background:linear-gradient(#9effa4,#42cf5c)!important;border-color:#136628}
+.choice.bad{background:linear-gradient(#ff9eb5,#ff4d72)!important;color:#fff}
+#feedback{min-height:26px;font-size:20px;color:#14803c}
+#feedback.err{color:#c9123a}
+.mascot{width:64px;height:auto;filter:drop-shadow(0 3px 0 #fff)}
+</style>
+</head>
+<body>
+<header>
+  <a href="juegos.html" class="btn alt">☰ Menú</a>
+  <div class="title">🔢 Lolo Números</div>
+  <span class="pill" id="stat-score">★ 0</span>
+</header>
+
+<main id="menu-view">
+  <img class="mascot" src="assets/lolo.png" alt="Lolo">
+  <div class="section-lbl">1. Elegí la dificultad</div>
+  <div class="diffs">
+    <button class="diff-btn active" data-diff="easy">⭐ Fácil (1–5)</button>
+    <button class="diff-btn" data-diff="med">⭐⭐ Medio (1–10)</button>
+    <button class="diff-btn" data-diff="hard">⭐⭐⭐ Difícil (1–20)</button>
+  </div>
+
+  <div class="section-lbl">2. Elegí qué querés practicar</div>
+  <div class="modes">
+    <button class="mode-card m0" data-mode="count"><span class="ico">🍉</span><span>Contar dibujos</span><small>Tocá para contar 1, 2, 3…</small></button>
+    <button class="mode-card m1" data-mode="listen"><span class="ico">🔊</span><span>Escuchar el número</span><small>Escuchá y elegí el número</small></button>
+    <button class="mode-card m2" data-mode="add"><span class="ico">➕</span><span>Sumas visuales</span><small>Juntá dos grupos de dibujos</small></button>
+    <button class="mode-card m3" data-mode="sub"><span class="ico">➖</span><span>Restas visuales</span><small>¿Cuántos quedan sin tachar?</small></button>
+  </div>
+</main>
+
+<main id="play" hidden>
+  <div class="play-top">
+    <button class="alt" id="btn-back">← Modos</button>
+    <span class="pill" id="stat-mode"></span>
+    <span class="pill" id="stat-diff"></span>
+    <span class="pill" id="stat-round">Ronda 1</span>
+  </div>
+  <div class="card-box">
+    <p class="prompt" id="prompt-txt"></p>
+    <div id="visual-area"></div>
+    <button class="alt" id="btn-say">🔊 Escuchar</button>
+    <div id="feedback"></div>
+    <div class="choices" id="choices-grid"></div>
+    <button id="btn-next" hidden>Siguiente →</button>
+  </div>
+</main>
+
+<script src="top10-config.js?v=41"></script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const NUM_WORDS=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte']
+const ICONS=['🍉','🍎','🐻','🎁','⭐','🎈','⚽','🦆','🐱','🚀','❤️','🌸','🍪','🍓','🚗']
+const DIFF_MAX={easy:5,med:10,hard:20}
+const DIFF_LBL={easy:'⭐ Fácil',med:'⭐⭐ Medio',hard:'⭐⭐⭐ Difícil'}
+const MODE_LBL={count:'🍉 Contar',listen:'🔊 Escuchar',add:'➕ Sumas',sub:'➖ Restas'}
+
+let gameDiff='easy',gameMode='count',round=1,score=0,locked=false,countedSet=new Set()
+
+function speak(text){
+  try{
+    if(!('speechSynthesis' in window))return
+    speechSynthesis.cancel()
+    const u=new SpeechSynthesisUtterance(text)
+    u.lang='es-AR';u.rate=0.92
+    speechSynthesis.speak(u)
+  }catch{}
+}
+function saveCloud(){
+  const player=(()=>{try{return (localStorage.getItem('lolo_player_name')||'').trim()}catch{return ''}})()
+  if(!player||score<=0||!window.LOLO_DB_CONFIG)return
+  const h={apikey:window.LOLO_DB_CONFIG.anonKey,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}
+  fetch(window.LOLO_DB_CONFIG.url+'/rest/v1/lolo_scores?on_conflict=game,player_name',{
+    method:'POST',headers:h,body:JSON.stringify({game:'Lolo Números',player_name:player,score})
+  }).catch(()=>{})
+}
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function shuffle(a){
+  const r=a.slice()
+  for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}
+  return r
+}
+function makeOpts(ans,min,max){
+  const s=new Set([ans])
+  while(s.size<4){
+    const d=rand(Math.max(min,ans-3),Math.min(max,ans+3))
+    s.add(d)
+    if(s.size<4&&max-min<4)s.add(rand(min,max))
+  }
+  return shuffle([...s])
+}
+function addScore(n){
+  score+=n;$('stat-score').textContent='★ '+score;saveCloud()
+}
+
+document.querySelectorAll('.diff-btn').forEach(b=>{
+  b.onclick=()=>{
+    gameDiff=b.dataset.diff
+    document.querySelectorAll('.diff-btn').forEach(x=>x.classList.toggle('active',x===b))
+  }
+})
+document.querySelectorAll('.mode-card').forEach(b=>{
+  b.onclick=()=>{
+    gameMode=b.dataset.mode;round=1
+    $('menu-view').hidden=true;$('play').hidden=false
+    $('stat-mode').textContent=MODE_LBL[gameMode]
+    $('stat-diff').textContent=DIFF_LBL[gameDiff]
+    showQ()
+  }
+})
+
+function showQ(){
+  locked=false;countedSet=new Set()
+  const maxN=DIFF_MAX[gameDiff]
+  const ico=ICONS[rand(0,ICONS.length-1)]
+  const pts=gameDiff==='hard'?40:gameDiff==='med'?30:25
+  $('stat-round').textContent='Ronda '+round
+  $('feedback').textContent='';$('feedback').className=''
+  $('btn-next').hidden=true
+  const vis=$('visual-area'),cg=$('choices-grid')
+  vis.innerHTML='';cg.innerHTML=''
+  let ans=1,sayText=''
+
+  if(gameMode==='count'){
+    ans=rand(1,maxN)
+    $('prompt-txt').textContent='¿Cuántos hay? (Podés tocar cada uno para contar)'
+    const grid=document.createElement('div');grid.className='items-grid'
+    for(let i=0;i<ans;i++){
+      const b=document.createElement('button');b.className='item-btn';b.textContent=ico
+      b.onclick=()=>{
+        if(countedSet.has(i))return
+        countedSet.add(i);b.classList.add('counted')
+        const tag=document.createElement('span');tag.className='badge';tag.textContent=countedSet.size
+        b.append(tag);speak(NUM_WORDS[countedSet.size]||String(countedSet.size))
+      }
+      grid.append(b)
+    }
+    vis.append(grid)
+    sayText='Contá cuántos dibujos hay'
+  }else if(gameMode==='listen'){
+    ans=rand(1,maxN)
+    $('prompt-txt').textContent='Tocá el número que escuchás:'
+    const word=document.createElement('div');word.className='big-word';word.textContent=NUM_WORDS[ans].toUpperCase()
+    vis.append(word)
+    sayText='Tocá el número '+NUM_WORDS[ans]
+  }else if(gameMode==='add'){
+    const a=rand(1,Math.max(1,Math.floor(maxN*0.6)))
+    const b=rand(1,Math.max(1,maxN-a))
+    ans=a+b
+    $('prompt-txt').textContent=`¿Cuánto es ${a} + ${b}?`
+    const row=document.createElement('div');row.className='eq-row'
+    row.innerHTML=`<div class="eq-group">${ico.repeat(a)}</div><span>+</span><div class="eq-group">${ico.repeat(b)}</div><span>= ?</span>`
+    vis.append(row)
+    sayText=`¿Cuánto es ${NUM_WORDS[a]} más ${NUM_WORDS[b]}?`
+  }else{
+    const a=rand(2,maxN)
+    const b=rand(1,a-1)
+    ans=a-b
+    $('prompt-txt').textContent=`¿Cuánto es ${a} − ${b}?`
+    const row=document.createElement('div');row.className='eq-row'
+    const grp=document.createElement('div');grp.className='eq-group'
+    for(let i=0;i<a;i++){
+      const sp=document.createElement('span');sp.textContent=ico
+      if(i>=ans)sp.className='crossed'
+      grp.append(sp)
+    }
+    row.append(grp)
+    const txt=document.createElement('span');txt.textContent=` (${a} − ${b} = ?)`
+    txt.style.fontSize='clamp(20px,4.5vw,30px)'
+    row.append(txt);vis.append(row)
+    sayText=`¿Cuánto es ${NUM_WORDS[a]} menos ${NUM_WORDS[b]}?`
+  }
+
+  $('btn-say').onclick=()=>speak(sayText)
+  speak(sayText)
+
+  const opts=makeOpts(ans,1,gameMode==='sub'?maxN:Math.max(maxN,ans+1))
+  opts.forEach(n=>{
+    const btn=document.createElement('button');btn.className='choice';btn.textContent=n
+    btn.onclick=()=>{
+      if(locked)return
+      if(n===ans){
+        locked=true;btn.classList.add('ok');addScore(pts)
+        $('feedback').textContent=`¡Muy bien! Es ${ans} (${NUM_WORDS[ans].toUpperCase()}) (+${pts})`
+        speak('¡Muy bien! '+NUM_WORDS[ans])
+        $('btn-next').hidden=false
+      }else{
+        btn.classList.add('bad');$('feedback').className='err';$('feedback').textContent='Probá otra vez'
+        speak('Probá otra vez')
+      }
+    }
+    cg.append(btn)
+  })
+}
+
+$('btn-next').onclick=()=>{round++;showQ()}
+$('btn-back').onclick=()=>{$('play').hidden=true;$('menu-view').hidden=false}
+</script>
+</body>
+</html>
