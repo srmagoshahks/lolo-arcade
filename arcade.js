@@ -1,6 +1,8 @@
 'use strict'
 const $=id=>document.getElementById(id), c=$('board').getContext('2d')
-const names=['Lolo Flipper','Lolo Skate Park','Lolo Atrapa Regalos','Lolo Rompeladrillos','Lolo Burbujas','Lolo Memoria','Lolo Constructor']
+const names=['Lolo Flipper','Lolo Skate Park','Lolo Atrapa Regalos','Lolo Rompeladrillos','Lolo Burbujas','Lolo Memoria','Lolo Constructor','Lolo Repartidor','Lolo Clasificador']
+const cats=['arcade','arcade','didactico','arcade','arcade','didactico','didactico','didactico','didactico']
+let curCat='all'
 const hints=[
  'Lanzá con espacio o el botón. Mové paletas con ← y →. Bajá las 3 tarjetas para +500 y sumá puntos para ganar bolas extra.',
  'Cambiá de carril con ← y →. Saltá con espacio o por las rampas. Llegá a la meta del recorrido con tus 3 vidas.',
@@ -8,7 +10,9 @@ const hints=[
  'Arrastrá o usá ← y → para mover a Lolo. Lanzá con espacio o el botón. ¡Rompé todos los bloques con la patineta sobre la cabeza!',
  'Apuntá arrastrando o con ← y →. Lanzá con espacio o el botón. ¡Limpiá todas las burbujas juntando 3 iguales!',
  'Tocá dos tarjetas para encontrar pares (+50 pts). Empieza con 6 y suma más en cada nivel. Solo perdés 1 corazón si errás 3 veces seguidas.',
- 'Tocá la pantalla, Espacio o Soltar para apilar la caja justo arriba de la anterior. ¡Construí la torre más alta con tus 3 vidas!'
+ 'Tocá la pantalla, Espacio o Soltar para apilar la caja justo arriba de la anterior. ¡Construí la torre más alta con tus 3 vidas!',
+ 'Movete con las flechas o deslizando el dedo. Recogé cada paquete y llevalo a la casa del mismo color. ¡Sin apuro y con 3 vidas!',
+ 'Tocá la caja correcta (o usá ← / → con 2 cajas) para clasificar cada juguete. ¡Arranca con 2 cajas y llega hasta 6!'
 ]
 c.scale(2,2)
 let level=0,banner=0,count=0,mode,state='menu',score,t,life,ball,arms,x,lane,jump,items,next,flash,dist,pops,drag
@@ -101,6 +105,7 @@ function renderTop(){
  if(!tabs||!ol)return
  tabs.innerHTML=''
  names.forEach((n,i)=>{
+  if(curCat!=='all'&&cats[i]!==curCat)return
   const b=document.createElement('button')
   b.textContent=n.replace('Lolo ','')
   if(i===topTab)b.className='active'
@@ -136,6 +141,27 @@ if($('save-player'))$('save-player').onclick=()=>{
  renderPlayerBar()
 }
 if($('global-name'))$('global-name').onkeydown=e=>{e.stopPropagation();if(e.code==='Enter'&&$('save-player'))$('save-player').click()}
+function applyCatFilter(){
+ const ct=$('cat-tabs')
+ if(ct){
+  ct.querySelectorAll('button').forEach(b=>{
+   b.classList.toggle('active',b.dataset.cat===curCat)
+   b.onclick=()=>{
+    curCat=b.dataset.cat
+    if(curCat!=='all'&&cats[topTab]!==curCat){
+     const first=cats.findIndex(c=>c===curCat)
+     if(first>=0)topTab=first
+    }
+    applyCatFilter()
+    renderTop()
+    syncCloudTop(topTab)
+   }
+  })
+ }
+ document.querySelectorAll('#menu > button[data-cat]').forEach(el=>{
+  el.hidden=curCat!=='all'&&el.dataset.cat!==curCat
+ })
+}
 function menu(){
  state='menu';$('game').hidden=true;$('menu').hidden=false
  const plat=$('pick-plat')
@@ -159,12 +185,13 @@ function menu(){
  names.forEach((n,i)=>{
   let el=$('pick'+i)||document.createElement('button')
   const imgSrc=i>=3?'assets/game'+i+'.jpg':'assets/game'+i+'.webp'
-  const sub=['Golpeá estrellas y tarjetas','Saltá y esquivá conos','Juntá regalos y ositos','Rebotá con la patineta','Juntá 3 burbujas iguales','Encontrá los pares','Apilá la torre de cajas'][i]
-  el.id='pick'+i;el.innerHTML='<img alt="" src="'+imgSrc+'">'+n+'<small>'+sub+' · Récord '+best[i]+'</small><span>Jugar</span>'
-  el.onclick=()=>{mode=i;$('menu').hidden=true;$('game').hidden=false;$('titlebar').textContent=n;$('left').hidden=i===5||i===6;$('right').hidden=i===5||i===6;$('action').hidden=i===2||i===5;$('action').textContent=i===1?'Saltar':i===6?'Soltar':'Lanzar';init();dialog('ready')}
+  const sub=['Golpeá estrellas y tarjetas','Saltá y esquivá conos','Juntá regalos y ositos','Rebotá con la patineta','Juntá 3 burbujas iguales','Encontrá los pares','Apilá la torre de cajas','Entregá los paquetes','Ordená los juguetes'][i]
+  el.id='pick'+i;el.dataset.cat=cats[i];el.innerHTML='<img alt="" src="'+imgSrc+'">'+n+'<small>'+sub+' · Récord '+best[i]+'</small><span>Jugar</span>'
+  el.onclick=()=>{mode=i;$('menu').hidden=true;$('game').hidden=false;$('titlebar').textContent=n;$('left').hidden=i===5||i===6;$('right').hidden=i===5||i===6;$('action').hidden=i===2||i===5||i===8;$('action').textContent=i===1?'Saltar':i===6?'Soltar':i===7?'↑ / ↓':'Lanzar';init();dialog('ready')}
   const topBox=$('top10')
   if(topBox)$('menu').insertBefore(el,topBox);else $('menu').append(el)
  })
+ applyCatFilter()
  renderPlayerBar()
  renderTop()
  syncCloudTop(topTab)
@@ -212,6 +239,55 @@ let bricks=[],bballs=[],powers=[],padW=92,wideT=0,slowT=0
 let bGrid=[],bShot=null,bAngle=-Math.PI/2,bCurCol=0,bNextCol=1,bShotsCount=0
 let memCards=[],memOpen=[],memLock=0,memMiss=0,memPairs=0,memTotalPairs=3
 let stBoxes=[],stCur=null,stDir=1,stGoal=10,stCamY=0
+let dlMap=[],dlP={r:1,c:1,dr:0,dc:0,carry:-1},dlPacks=[],dlHomes=[],dlCoins=[],dlHaz=[],dlDone=0,dlTotal=2,dlStepT=0,dlSwipe=null
+let clCur=null,clLeft='toy',clRight='gift',clDone=0,clGoal=10,clBoxes=[]
+const clPool=[
+ {kind:'toy',lbl:'Ositos',c1:'#ffd84d',c2:'#ffaa18'},
+ {kind:'gift',lbl:'Regalos',c1:'#ff7fa8',c2:'#e83b72'},
+ {kind:'star',lbl:'Estrellas',c1:'#5cd4ff',c2:'#1c94e8'},
+ {kind:'balloon',lbl:'Globos',c1:'#c28cff',c2:'#894de0'},
+ {kind:'crown',lbl:'Coronas',c1:'#ffe566',c2:'#f59f00'},
+ {kind:'ball',lbl:'Pelotas',c1:'#7ee072',c2:'#38a84b'}
+]
+const dlCols=['#ff4d7d','#39a9ff','#ffd836','#5ed958']
+const dlMazes=[
+ [
+  '#########',
+  '#...#...#',
+  '#.#.#.#.#',
+  '#.......#',
+  '###.#.###',
+  '#...#...#',
+  '#.#.#.#.#',
+  '#.......#',
+  '#.#.#.#.#',
+  '#########'
+ ],
+ [
+  '#########',
+  '#.....#.#',
+  '#.##.#..#',
+  '#....##.#',
+  '#.#.....#',
+  '#.#.##.##',
+  '#.......#',
+  '#.##.##.#',
+  '#.......#',
+  '#########'
+ ],
+ [
+  '#########',
+  '#...#...#',
+  '#.#...#.#',
+  '#.#.#.#.#',
+  '#.......#',
+  '##.###.##',
+  '#...#...#',
+  '#.#...#.#',
+  '#...#...#',
+  '#########'
+ ]
+]
 const stColors=[['#ff7fa8','#e83b72'],['#ffd84d','#ffaa18'],['#5cd4ff','#1c94e8'],['#8ee06b','#44b047'],['#c28cff','#894de0']]
 const memKinds=['lolo','gift','toy','ball','star','balloon','crown','heart']
 const bCols=['#ff4d7d','#3cc8ff','#ffd836','#5ed958','#b47bff']
@@ -637,6 +713,226 @@ function stackerScene(){
  }
  c.restore()
 }
+function makeDelivery(lv){
+ dlMap=dlMazes[lv%dlMazes.length]
+ dlP={r:1,c:1,dr:0,dc:0,carry:-1}
+ dlDone=0;dlStepT=0;dlHaz=[];dlCoins=[]
+ const floorCells=[]
+ for(let r=1;r<dlMap.length-1;r++){
+  for(let col=1;col<dlMap[0].length-1;col++){
+   if(dlMap[r][col]==='.'&&!(r===1&&col===1))floorCells.push([r,col])
+  }
+ }
+ // Mezclar celdas libres para paquetes, casas y estrellas
+ for(let i=floorCells.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));const tmp=floorCells[i];floorCells[i]=floorCells[j];floorCells[j]=tmp
+ }
+ const count=lv<2?2:Math.min(4,2+Math.floor(lv/2))
+ dlTotal=count
+ dlPacks=[];dlHomes=[]
+ for(let i=0;i<count;i++){
+  const pk=floorCells.pop(),hm=floorCells.pop()
+  if(pk)dlPacks.push({r:pk[0],c:pk[1],col:i,done:false})
+  if(hm)dlHomes.push({r:hm[0],c:hm[1],col:i,done:false})
+ }
+ // Algunas monedas estrella para sumar puntos extra
+ for(let i=0;i<6&&floorCells.length;i++){
+  const cc=floorCells.pop()
+  dlCoins.push({r:cc[0],c:cc[1],got:false})
+ }
+ // Desde Nivel 3 aparecen conos patrullando con suavidad (no enemigos violentos)
+ if(lv>=2){
+  const nHaz=Math.min(3,1+Math.floor((lv-2)/3))
+  for(let i=0;i<nHaz&&floorCells.length;i++){
+   const hc=floorCells.pop()
+   dlHaz.push({r:hc[0],c:hc[1],dir:i%2?1:-1,axis:i%2?'r':'c',t:0})
+  }
+ }
+}
+function dlMove(dr,dc){
+ const nr=dlP.r+dr,nc=dlP.c+dc
+ if(!dlMap[nr]||dlMap[nr][nc]!=='.')return
+ dlP.r=nr;dlP.c=nc
+ // Monedas
+ for(const cn of dlCoins){
+  if(!cn.got&&cn.r===nr&&cn.c===nc){cn.got=true;add(15,36+nc*36,68+nr*36,'+15')}
+ }
+ // Recoger paquete si no lleva ninguno
+ if(dlP.carry<0){
+  const pk=dlPacks.find(p=>!p.done&&p.r===nr&&p.c===nc)
+  if(pk){dlP.carry=pk.col;pk.done=true;pops.push({X:36+nc*36,Y:60+nr*36,n:0,label:'¡Paquete!',a:.65})}
+ }else{
+  // Entregar en la casa del mismo color
+  const hm=dlHomes.find(h=>!h.done&&h.r===nr&&h.c===nc&&h.col===dlP.carry)
+  if(hm){
+   hm.done=true;dlP.carry=-1;dlDone++
+   add(100,36+nc*36,60+nr*36,'¡Entregado +100!')
+  }
+ }
+}
+function deliveryUpdate(dt){
+ if(flash>0)flash=Math.max(0,flash-dt)
+ dlStepT+=dt
+ // Movimiento suave de conos patrulla desde Nivel 3
+ for(const hz of dlHaz){
+  hz.t+=dt
+  if(hz.t>=Math.max(.38,.78-level*.025)){
+   hz.t=0
+   const nr=hz.r+(hz.axis==='r'?hz.dir:0),nc=hz.c+(hz.axis==='c'?hz.dir:0)
+   if(dlMap[nr]&&dlMap[nr][nc]==='.'){hz.r=nr;hz.c=nc}
+   else hz.dir*=-1
+  }
+  if(!flash&&hz.r===dlP.r&&hz.c===dlP.c){
+   flash=1.3
+   loseLife(36+dlP.c*36,68+dlP.r*36,'¡Te chocaste un cono!')
+   dlP.r=1;dlP.c=1
+  }
+ }
+}
+function deliveryScene(){
+ const p=dayPalettes[level%dayPalettes.length]
+ rect(0,0,360,480,grad(0,480,p.skyA,p.skyB,p.skyC))
+ const cs=36,ox=18,oy=58
+ // Sombra exterior del laberinto
+ box(ox-4,oy-4,9*cs+8,10*cs+8,12,'#122a5a33')
+ for(let r=0;r<dlMap.length;r++){
+  for(let col=0;col<dlMap[0].length;col++){
+   const x0=ox+col*cs,y0=oy+r*cs
+   if(dlMap[r][col]==='#'){
+    box(x0+1,y0+1,cs-2,cs-2,6,grad(y0,cs,p.grassA,p.grassB),navy,2)
+   }else{
+    box(x0,y0,cs,cs,2,'#fff3db')
+    c.strokeStyle='#122a5a14';c.lineWidth=1;c.strokeRect(x0,y0,cs,cs)
+   }
+  }
+ }
+ // Monedas estrella
+ for(const cn of dlCoins){
+  if(cn.got)continue
+  place(ox+cn.c*cs+cs/2,oy+cn.r*cs+cs/2,.42,()=>coin(0,0,20))
+ }
+ // Casas destino
+ for(const hm of dlHomes){
+  const cx=ox+hm.c*cs+cs/2,cy=oy+hm.r*cs+cs/2,col=dlCols[hm.col%dlCols.length]
+  box(cx-13,cy-6,26,19,3,'#fffef4',navy,2)
+  path([[cx-16,cy-5],[cx,cy-17],[cx+16,cy-5]],hm.done?'#99aabb':col,navy,2)
+  if(hm.done)star(cx,cy+3,6,'#5ed958',navy)
+  else box(cx-4,cy+2,8,11,2,'#d99559',navy,1.5)
+ }
+ // Paquetes para recoger
+ for(const pk of dlPacks){
+  if(pk.done)continue
+  const cx=ox+pk.c*cs+cs/2,cy=oy+pk.r*cs+cs/2,col=dlCols[pk.col%dlCols.length]
+  box(cx-11,cy-10,22,20,4,col,navy,2)
+  line([cx,cy-10,cx,cy+10],3,'#fff8aa');line([cx-11,cy,cx+11,cy],3,'#fff8aa')
+ }
+ // Conos patrulla amigables
+ for(const hz of dlHaz){
+  place(ox+hz.c*cs+cs/2,oy+hz.r*cs+cs/2+3,.52,()=>object('cone'))
+ }
+ // Mascota original de Lolo en el laberinto
+ const lx=ox+dlP.c*cs+cs/2,ly=oy+dlP.r*cs+cs/2
+ if(!flash||Math.floor(flash*10)%2){
+  c.drawImage($('logo'),250,60,760,655,lx-17,ly-16,34,30)
+ }
+ if(dlP.carry>=0){
+  const col=dlCols[dlP.carry%dlCols.length]
+  box(lx+6,ly-18,14,13,3,col,navy,1.8)
+  line([lx+13,ly-18,lx+13,ly-5],2,'#fff8aa')
+ }
+ // Mini flechas de ayuda abajo para celular
+ c.font='900 12px "Trebuchet MS",sans-serif';c.textAlign='center';c.fillStyle=navy
+ c.fillText(dlP.carry>=0?'¡Llevalo a la casa del mismo color!':'Buscá un paquete de regalo',180,446)
+}
+function layoutClassBoxes(lv){
+ const n=Math.min(6,2+Math.floor(lv/2))
+ const items=clPool.slice(0,n)
+ const rows=n<=3?1:2
+ const topN=rows===1?n:Math.ceil(n/2)
+ const botN=rows===1?0:n-topN
+ const bh=rows===1?88:66,gap=8,baseY=rows===1?332:298
+ const out=[]
+ items.forEach((it,idx)=>{
+  const r=idx<topN?0:1
+  const count=r===0?topN:botN
+  const ci=r===0?idx:idx-topN
+  const bw=Math.floor((336-(count-1)*gap)/count)
+  const ox=Math.floor((360-(count*bw+(count-1)*gap))/2)
+  out.push({...it,x:ox+ci*(bw+gap),y:baseY+r*(bh+gap),w:bw,h:bh})
+ })
+ return out
+}
+function makeClassifier(lv){
+ clBoxes=layoutClassBoxes(lv)
+ clDone=0;clGoal=10+lv*2
+ spawnClassItem()
+}
+function spawnClassItem(){
+ const pick=clBoxes[Math.floor(Math.random()*clBoxes.length)]
+ clCur={kind:pick.kind,x:180,y:58}
+}
+function classifyPickBox(bx){
+ if(!clCur||!bx)return
+ if(clCur.kind===bx.kind){
+  clDone++
+  add(20,bx.x+bx.w/2,bx.y+10,'¡Bien +20!')
+ }else{
+  loseLife(bx.x+bx.w/2,bx.y+10,'¡Caja equivocada!')
+ }
+ if(clDone<clGoal&&life>0)spawnClassItem()
+ else clCur=null
+}
+function classifySend(side){
+ if(!clBoxes.length)return
+ classifyPickBox(side==='left'?clBoxes[0]:clBoxes[clBoxes.length-1])
+}
+function classifyClick(px,py){
+ const hit=clBoxes.find(bx=>px>=bx.x&&px<=bx.x+bx.w&&py>=bx.y&&py<=bx.y+bx.h)
+ if(hit)classifyPickBox(hit)
+ else if(clBoxes.length===2)classifySend(px<180?'left':'right')
+}
+function classifierUpdate(dt){
+ if(!clCur)return
+ const limitY=clBoxes.length<=3?304:272
+ // Caída bien larga y tranquila para chicos (N1–N8: ~7 a 11 s; recién desde N9 acelera suave)
+ const spd=level<8?(22+level*1.6):Math.min(60,35+(level-8)*2.5)
+ clCur.y+=spd*dt
+ if(clCur.y>limitY){
+  loseLife(180,limitY,'¡Se pasó el juguete!')
+  if(life>0)spawnClassItem()
+  else clCur=null
+ }
+}
+function classifierScene(){
+ const p=dayPalettes[level%dayPalettes.length]
+ const limitY=clBoxes.length<=3?326:292
+ rect(0,0,360,480,grad(0,480,p.skyA,p.skyB,p.skyC))
+ c.save();c.globalAlpha=.2;c.drawImage(sky[roundInfo(level)[1]],180,0,900,450,0,0,360,340);c.restore()
+ cloud((55+t*5)%420-40,70,.75);cloud((265+t*4)%420-40,62,.62)
+ // Tobogán/cinta central
+ box(136,40,88,limitY-40,18,'#fff4dc',navy,2.6)
+ for(let y=64;y<limitY-12;y+=28)line([144,y,216,y],2,'#122a5a22')
+ // Piso cálido
+ rect(0,limitY,360,480-limitY,grad(limitY,480-limitY,p.grassA,p.grassB,p.grassC))
+ rect(0,444,360,36,grad(444,36,p.floorA,p.floorB,p.floorC))
+ // Cajas clasificadoras (2 hasta 6 según el nivel)
+ for(const bx of clBoxes){
+  box(bx.x,bx.y+3,bx.w,bx.h,12,'#122a5a33')
+  box(bx.x,bx.y,bx.w,bx.h,12,grad(bx.y,bx.h,bx.c1,bx.c2),navy,2.5)
+  const ih=bx.h-24
+  box(bx.x+6,bx.y+5,bx.w-12,ih,8,'#fffef4ee',navy,1.6)
+  place(bx.x+bx.w/2,bx.y+5+ih/2,Math.min(bx.w,ih)/58,()=>object(bx.kind))
+  c.font='900 11px "Trebuchet MS",sans-serif';c.textAlign='center';c.fillStyle=navy
+  c.fillText(bx.lbl,bx.x+bx.w/2,bx.y+bx.h-6)
+ }
+ // Mascota original de Lolo alentando arriba a la derecha
+ c.drawImage($('logo'),250,60,760,655,274,64,62,53)
+ // Juguete cayendo por la cinta
+ if(clCur){
+  oval(clCur.x,clCur.y+22,20,5,'#122a5a33')
+  place(clCur.x,clCur.y,1.02,()=>object(clCur.kind))
+ }
+}
 function startRound(){
  score=checkpoint
  count=banner=t=jump=flash=dist=buffer=stuck=launches=shieldT=cardsTimer=cardsCombo=0
@@ -655,6 +951,8 @@ function startRound(){
  if(mode===4){makeBubbles(level);totalBubbles=Math.max(1,bubblesLeft())}
  if(mode===5){makeMemory(level)}
  if(mode===6){makeStacker(level)}
+ if(mode===7){makeDelivery(level)}
+ if(mode===8){makeClassifier(level)}
  if(mode===0)applyPinMesa(selectedMesa)
 }
 function fmtTime(sec){
@@ -680,6 +978,12 @@ function objective(){
  }
  if(mode===6){
   return 'Nivel '+(level+1)+' · '+roundInfo(level)[0]+' · Apilá '+stGoal+' cajas para completar la torre.'
+ }
+ if(mode===7){
+  return 'Nivel '+(level+1)+' · '+roundInfo(level)[0]+' · Entregá los '+dlTotal+' paquetes en sus casas.'
+ }
+ if(mode===8){
+  return 'Nivel '+(level+1)+' · '+roundInfo(level)[0]+' · Clasificá '+clGoal+' juguetes en sus cajas.'
  }
  return 'Nivel '+(level+1)+' · '+roundInfo(level)[0]+' · Meta: '+goal+' pts. Doble por '+['los paquetes','las pelotas','los ositos','las estrellas','los globos','las coronas'][level%6]+' con halo.'
 }
@@ -750,7 +1054,10 @@ function press(id,k){
  }
  if(mode===4)fireBubble()
  if(mode===6)dropStackBox()
+ if(mode===7)dlMove(-1,0)
  }else if(mode===1)lane=Math.max(0,Math.min(2,lane+(k==='left'?-1:1)))
+ else if(mode===7)dlMove(0,k==='left'?-1:1)
+ else if(mode===8)classifySend(k)
 }
 const down=k=>t<taps[k]||[...held.values()].includes(k)
 function release(id){let k=held.get(id);held.delete(id);if(k&&!down(k))$(k).classList.remove('on')}
@@ -771,6 +1078,15 @@ $('board').onpointerdown=e=>{
   memoryClick(px,py)
  }
  if(mode===6)dropStackBox()
+ if(mode===7){
+  const px=e.offsetX*360/$('board').clientWidth,py=e.offsetY*480/$('board').clientHeight
+  dlSwipe={x:px,y:py}
+  $('board').setPointerCapture(e.pointerId)
+ }
+ if(mode===8){
+  const px=e.offsetX*360/$('board').clientWidth,py=e.offsetY*480/$('board').clientHeight
+  classifyClick(px,py)
+ }
 }
 $('board').onpointermove=e=>{
  if(drag==null)return
@@ -781,11 +1097,29 @@ $('board').onpointermove=e=>{
   bAngle=clamp(Math.atan2(py-394,px-180),-Math.PI+.28,-.28)
  }
 }
-$('board').onpointerup=()=>{if(mode===4&&drag!=null&&state==='play')fireBubble();drag=null}
-$('board').onlostpointercapture=()=>drag=null
+$('board').onpointerup=e=>{
+ if(mode===4&&drag!=null&&state==='play')fireBubble()
+ if(mode===7&&dlSwipe&&state==='play'){
+  const px=e.offsetX*360/$('board').clientWidth,py=e.offsetY*480/$('board').clientHeight
+  const dx=px-dlSwipe.x,dy=py-dlSwipe.y
+  if(Math.hypot(dx,dy)>18){
+   if(Math.abs(dx)>Math.abs(dy))dlMove(0,dx>0?1:-1)
+   else dlMove(dy>0?1:-1,0)
+  }
+  dlSwipe=null
+ }
+ drag=null
+}
+$('board').onlostpointercapture=()=>{drag=null;dlSwipe=null}
 window.onkeydown=e=>{
  if(document.activeElement===$('global-name'))return
  if(e.code==='Escape'||e.code==='KeyP'){if(!e.repeat)$('pause').click();return}
+ if(mode===7&&state==='play'){
+  if(e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();dlMove(-1,0);return}
+  if(e.code==='ArrowDown'||e.code==='KeyS'){e.preventDefault();dlMove(1,0);return}
+  if(e.code==='ArrowLeft'||e.code==='KeyA'){e.preventDefault();dlMove(0,-1);return}
+  if(e.code==='ArrowRight'||e.code==='KeyD'){e.preventDefault();dlMove(0,1);return}
+ }
  let k={ArrowLeft:'left',ArrowRight:'right',Space:'action',ArrowUp:'action'}[e.code]
  if(k&&state==='play'){e.preventDefault();if(!e.repeat)press(e.code,k)}
 }
@@ -1380,21 +1714,25 @@ function frame(now){
    acc+=dt
    while(acc>=1/240){
     acc-=1/240;t+=1/240
-    if(mode===6)stackerUpdate(1/240)
+    if(mode===8)classifierUpdate(1/240)
+    else if(mode===7)deliveryUpdate(1/240)
+    else if(mode===6)stackerUpdate(1/240)
     else if(mode===5)memoryUpdate(1/240)
     else if(mode===4)bubblesUpdate(1/240)
     else if(mode===3)breakout(1/240)
     else if(mode)run(1/240)
     else pin(1/240)
     // Objetivos naturales por juego (sin cronómetro)
-    const cleared=(mode===1&&(dist/16)>=goal)||(mode===2&&(score-checkpoint)>=goal)||(mode===3&&!bricks.length)||(mode===4&&!bubblesLeft())||(mode===5&&memPairs>=memTotalPairs)||(mode===6&&stBoxes.length-1>=stGoal)
+    const cleared=(mode===1&&(dist/16)>=goal)||(mode===2&&(score-checkpoint)>=goal)||(mode===3&&!bricks.length)||(mode===4&&!bubblesLeft())||(mode===5&&memPairs>=memTotalPairs)||(mode===6&&stBoxes.length-1>=stGoal)||(mode===7&&dlDone>=dlTotal)||(mode===8&&clDone>=clGoal)
     if(cleared){dialog(level===TOTAL_LEVELS-1?'end':'next');break}
     if(!life){if(!loseMsg)loseMsg='¡Sin vidas!';dialog('retry');break}
    }
    banner-=dt;pops=pops.filter(p=>(p.a-=dt)>0)
   }
   rect(0,0,360,480,'#62c8ff')
-  if(mode===6)stackerScene()
+  if(mode===8)classifierScene()
+  else if(mode===7)deliveryScene()
+  else if(mode===6)stackerScene()
   else if(mode===5)memoryScene()
   else if(mode===4)bubblesScene()
   else if(mode===3)breakoutScene()
@@ -1436,6 +1774,12 @@ function frame(now){
    const built=Math.max(0,stBoxes.length-1)
    barLabel=rInfo[0]+' · '+built+'/'+stGoal+' cajas'
    barRatio=clamp(built/Math.max(1,stGoal),0,1)
+  }else if(mode===7){
+   barLabel=rInfo[0]+' · '+dlDone+'/'+dlTotal+' entregas'
+   barRatio=clamp(dlDone/Math.max(1,dlTotal),0,1)
+  }else if(mode===8){
+   barLabel=rInfo[0]+' · '+clDone+'/'+clGoal+' ordenados'
+   barRatio=clamp(clDone/Math.max(1,clGoal),0,1)
   }
   // Barra superior de progreso natural estilo Lolo
   box(8,5,344,24,12,'#fffef4f0',navy,2.4)
