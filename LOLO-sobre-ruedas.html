@@ -49,8 +49,11 @@ nav button{min-width:35px;min-height:35px}
 .grid button:disabled small{color:#bcd9f4}
 .grid button:disabled strong{font-size:4.6vh;filter:grayscale(.65)}
 .grid button.done{background:linear-gradient(#f4fff8,#9aefbf)}
+#backArcade{position:fixed;left:max(3vw,env(safe-area-inset-left));top:max(3vh,env(safe-area-inset-top));z-index:99;font:900 clamp(13px,2.6vh,22px) "Trebuchet MS",Arial,sans-serif;text-decoration:none;border:solid .45vh #103363;background:linear-gradient(#fff477,#ffc624);color:#103363;padding:1.2vh 2.6vh;border-radius:6vh;box-shadow:inset 0 .4vh #fff998,0 .6vh #103363,0 .9vh 1vh #10447838;display:inline-flex;align-items:center;gap:.8vh;cursor:pointer}
+#backArcade:active{transform:translateY(.5vh);box-shadow:0 .2vh #103363}
+@media(orientation:portrait){#backArcade{display:none}}
 </style>
-<canvas></canvas><main></main><nav></nav><section id="touch" hidden></section>
+<canvas></canvas><main></main><nav></nav><a href="juegos.html" id="backArcade" aria-label="Volver al menú principal">☰ Menú</a><section id="touch" hidden></section>
 <section id="rotate"><div></div>Girá el celular para jugar<span style="font-size:4vw">¡Ponelo en horizontal!</span></section>
 <script>
 // Cada fila representa un sector con su propio punto de control.
