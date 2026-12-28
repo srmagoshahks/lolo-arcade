@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Lolo Palabras</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;color:#122a5a;font:900 16px 'Trebuchet MS',Arial,sans-serif;background:linear-gradient(180deg,#59c6ff 0%,#a9e4ff 55%,#dff6ff 82%,#bfe8a8 100%);min-height:100dvh;display:flex;flex-direction:column;align-items:center}
+header{width:100%;max-width:780px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;flex-wrap:wrap}
+button,.btn{cursor:pointer;font:inherit;color:#122a5a;background:linear-gradient(#fff58c,#ffda28 58%,#ffac14);border:3px solid #122a5a;border-radius:50px;padding:8px 16px;box-shadow:inset 0 2px 0 #fffc,0 3px 0 #122a5a;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .1s}
+button.alt{background:linear-gradient(#ffffff,#d8f0ff)}
+button:active,.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #122a5a}
+.title{font-size:clamp(18px,3.6vw,25px);background:linear-gradient(#fff28f,#ffca32);border:3px solid #122a5a;border-radius:18px;padding:5px 16px;box-shadow:0 3px 0 #122a5a}
+.pill{background:linear-gradient(#fffef4,#ffe998);border:2.5px solid #122a5a;border-radius:24px;padding:6px 12px;box-shadow:0 2px 0 #122a5a;font-size:14px}
+main{width:min(95vw,760px);padding:8px 0 36px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.section-lbl{font-size:clamp(15px,3vw,18px);color:#122a5a;margin:4px 0 0;background:#fffef4cc;border:2px solid #122a5a;border-radius:20px;padding:4px 14px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+@media(max-width:560px){.modes{grid-template-columns:1fr}}
+.mode-btn{border-radius:20px;padding:12px 10px;flex-direction:column;gap:3px;font-size:16px;border-width:3px;background:linear-gradient(#fffef8,#dff2ff);box-shadow:0 4px 0 #122a5a26}
+.mode-btn small{font-size:12px;color:#355585}
+.mode-btn.active{background:linear-gradient(#fff58c,#ffda28);outline:3px solid #122a5a;box-shadow:0 4px 0 #122a5a}
+.diffs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%}
+.diff-btn{padding:8px 16px;font-size:14px;border-width:2.5px;background:linear-gradient(#fffef8,#e3f4ff);box-shadow:0 3px 0 #122a5a26}
+.diff-btn.active{background:linear-gradient(#fff58c,#ffcb2f);box-shadow:0 3px 0 #122a5a}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}
+@media(max-width:560px){.cats{grid-template-columns:repeat(2,1fr)}}
+.cat{border-radius:22px;padding:14px 10px;flex-direction:column;gap:5px;font-size:15px;border-width:3px;box-shadow:0 6px 0 #122a5a26;color:#122a5a}
+.cat .ico{font-size:40px;line-height:1.05}
+.cat small{font-size:11.5px;color:#2e4c7d;background:#fffef4cc;border-radius:12px;padding:2px 8px}
+/* Paleta armonizada al estilo diurno Lolo Arcade */
+.c0{background:linear-gradient(180deg,#fffef4,#ffe68a)}
+.c1{background:linear-gradient(180deg,#fffef4,#ffc2d4)}
+.c2{background:linear-gradient(180deg,#fffef4,#b5e8ff)}
+.c3{background:linear-gradient(180deg,#fffef4,#dfd1ff)}
+.c4{background:linear-gradient(180deg,#fffef4,#c4f0b2)}
+.c5{background:linear-gradient(180deg,#fffef4,#ffd6ad)}
+#play{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.play-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.card-box{width:100%;background:linear-gradient(180deg,#fffef8,#eef8ff);border:3.5px solid #122a5a;border-radius:28px;padding:20px 14px;box-shadow:0 7px 0 #122a5a26;display:flex;flex-direction:column;align-items:center;gap:11px;text-align:center}
+.big-ico{font-size:clamp(74px,16vw,116px);line-height:1.05;filter:drop-shadow(0 5px 0 #122a5a22)}
+.big-word{font-size:clamp(28px,7vw,52px);letter-spacing:2px;color:#122a5a;background:#fff6a8;border:3px solid #122a5a;border-radius:20px;padding:6px 20px;word-break:break-word}
+.prompt{font-size:clamp(17px,3.6vw,22px);color:#122a5a;margin:0}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:11px;width:100%}
+.choice{border-radius:20px;padding:14px 8px;font-size:clamp(16px,4vw,25px);min-height:72px;background:linear-gradient(#ffffff,#e4f4ff);border-width:3px;word-break:break-word}
+.choice.ico-opt{font-size:clamp(44px,10vw,62px);min-height:92px}
+.choice.ok{background:linear-gradient(#9effa4,#42cf5c)!important;border-color:#136628}
+.choice.bad{background:linear-gradient(#ff9eb5,#ff4d72)!important;color:#fff}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:50px;max-width:100%}
+.slot{width:42px;height:48px;border:3px dashed #122a5a;border-radius:12px;background:#ffffffcc;display:grid;place-items:center;font-size:24px;color:#122a5a}
+.slot.compact{width:34px;height:42px;font-size:20px;border-width:2.5px}
+.slot.filled{border-style:solid;background:linear-gradient(#fff58c,#ffda28)}
+.letters{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-width:560px}
+.lbtn{min-width:44px;height:48px;border-radius:14px;font-size:22px;padding:0 10px;background:linear-gradient(#ffffff,#d8f0ff)}
+.lbtn.compact{min-width:36px;height:42px;font-size:19px;padding:0 7px}
+.lbtn:disabled{opacity:.3;transform:none}
+#feedback{min-height:26px;font-size:19px;color:#14803c}
+#feedback.err{color:#c9123a}
+.mascot{width:64px;height:auto;filter:drop-shadow(0 3px 0 #fff)}
+.count-badge{font-size:13px;color:#355585}
+</style>
+</head>
+<body>
+<header>
+  <a href="juegos.html" class="btn alt">☰ Menú</a>
+  <div class="title">🔤 Lolo Palabras</div>
+  <span class="pill" id="stat-score">★ 0</span>
+</header>
+
+<main id="menu-view">
+  <img class="mascot" src="assets/lolo.png" alt="Lolo">
+  <div class="section-lbl">1. Elegí cómo querés jugar</div>
+  <div class="modes">
+    <button class="mode-btn active" data-mode="word"><span>📖 Leer la palabra</span><small>Ves el dibujo y elegís la palabra</small></button>
+    <button class="mode-btn" data-mode="build"><span>🔤 Armar la palabra</span><small>Tocás las letras en orden</small></button>
+    <button class="mode-btn" data-mode="pic"><span>🖼️ Elegir el dibujo</span><small>Ves la palabra y tocás el dibujo</small></button>
+  </div>
+
+  <div class="section-lbl">2. Elegí la dificultad</div>
+  <div class="diffs">
+    <button class="diff-btn active" data-diff="easy">⭐ Fácil (2–5 letras)</button>
+    <button class="diff-btn" data-diff="med">⭐⭐ Medio (6–7 letras)</button>
+    <button class="diff-btn" data-diff="hard">⭐⭐⭐ Difícil (8+ letras)</button>
+    <button class="diff-btn" data-diff="all">🌈 Todas</button>
+  </div>
+
+  <div class="section-lbl">3. Elegí un tema <span id="total-words"></span></div>
+  <div class="cats" id="cats-grid"></div>
+</main>
+
+<main id="play" hidden>
+  <div class="play-top">
+    <button class="alt" id="btn-back">← Temas</button>
+    <span class="pill" id="stat-cat"></span>
+    <span class="pill" id="stat-diff"></span>
+    <span class="pill" id="stat-prog">1 / 10</span>
+  </div>
+  <div class="card-box">
+    <p class="prompt" id="prompt-txt"></p>
+    <div id="visual-area"></div>
+    <button class="alt" id="btn-say">🔊 Escuchar</button>
+    <div id="feedback"></div>
+    <div id="play-area" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+      <button id="btn-hint" class="alt" hidden>💡 Ayuda</button>
+      <button id="btn-clear" class="alt" hidden>↺ Borrar</button>
+      <button id="btn-next" hidden>Siguiente →</button>
+    </div>
+  </div>
+</main>
+
+<script src="top10-config.js?v=40"></script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+
+// Banco ampliado: 6 temas combinados con más de 320 palabras en español (sin duplicados por tema)
+const DATA=[
+  {id:'ani',cls:'c0',icon:'🐮',name:'Animales y bichos',words:[
+    // Fácil (2–5)
+    ['VACA','🐮'],['OSO','🐻'],['GATO','🐱'],['PERRO','🐶'],['PATO','🦆'],
+    ['LEÓN','🦁'],['MONO','🐵'],['RANA','🐸'],['PEZ','🐟'],['AVE','🐦'],
+    ['CERDO','🐷'],['OVEJA','🐑'],['ZORRO','🦊'],['LOBO','🐺'],['TIGRE','🐯'],
+    ['BÚHO','🦉'],['RATÓN','🐭'],['PULPO','🐙'],['FOCA','🦭'],['CISNE','🦢'],
+    ['CEBRA','🦓'],['PANDA','🐼'],['KOALA','🐨'],['BURRO','🫏'],['CABRA','🐐'],
+    ['LLAMA','🦙'],['PAVO','🦃'],['ORUGA','🐛'],['ABEJA','🐝'],['MOSCA','🪰'],
+    ['SAPO','🐸'],['PIOJO','🪳'],
+    // Medio (6–7)
+    ['CABALLO','🐴'],['CONEJO','🐰'],['TORTUGA','🐢'],['JIRAFA','🦒'],['CAMELO','🐫'],
+    ['CANGURO','🦘'],['DELFÍN','🐬'],['BALLENA','🐳'],['TIBURÓN','🦈'],['PINGÜINO','🐧'],
+    ['GALLINA','🐔'],['GORILA','🦍'],['IGUANA','🦎'],['ARAÑA','🕷️'],['HORMIGA','🐜'],
+    ['CARACOL','🐌'],['CANGREJO','🦀'],['LANGOSTA','🦞'],['MEDUSA','🪼'],['CASTÓR','🦫'],
+    ['MAPACHE','🦝'],['NUTRIA','🦦'],['HALCÓN','🦅'],['TUCÁN','🦜'],['PALOMA','🕊️'],
+    ['CIGÜEÑA','🦩'],['BÚFALO','🐃'],
+    // Difícil (8+)
+    ['ELEFANTE','🐘'],['MARIPOSA','🦋'],['COCODRILO','🐊'],['HIPOPÓTAMO','🦛'],['RINOCERONTE','🦏'],
+    ['DINOSAURIO','🦖'],['MURCIÉLAGO','🦇'],['ESCORPIÓN','🦂'],['CAMALEÓN','🦎'],['FLAMENCO','🦩'],
+    ['AVESTRUZ','🦤'],['CUCARACHA','🪳'],['LIBÉLULA','🪰'],['SERPIENTE','🐍'],['PAVOREAL','🦚'],
+    ['GUACAMAYO','🦜'],['CALAMAR','🦑'],['ERIZODEMAR','🦔']
+  ]},
+  {id:'fru',cls:'c1',icon:'🍎',name:'Frutas y comida',words:[
+    // Fácil (2–5)
+    ['UVA','🍇'],['PERA','🍐'],['PIÑA','🍍'],['PAN','🍞'],['QUESO','🧀'],
+    ['HUEVO','🥚'],['TORTA','🎂'],['PIZZA','🍕'],['SOPA','🍲'],['ARROZ','🍚'],
+    ['TACO','🌮'],['MIEL','🍯'],['LECHE','🥛'],['AGUA','💧'],['CAFÉ','☕'],
+    ['MATE','🧉'],['FLAN','🍮'],['DONA','🍩'],['COCO','🥥'],['MANGO','🥭'],
+    ['KIWI','🥝'],['LIMA','🍋'],['PALTA','🥑'],['PAPA','🥔'],['AJO','🧄'],
+    ['MAÍZ','🌽'],['FIDEOS','🍝'],['SAL','🧂'],
+    // Medio (6–7)
+    ['MANZANA','🍎'],['BANANA','🍌'],['SANDÍA','🍉'],['NARANJA','🍊'],['LIMÓN','🍋'],
+    ['CEREZA','🍒'],['HELADO','🍦'],['TOMATE','🍅'],['CEBOLLA','🧅'],['ZAPALLO','🎃'],
+    ['PEPINO','🥒'],['CHOCLO','🌽'],['BRÓCOLI','🥦'],['DURAZNO','🍑'],['MELÓN','🍈'],
+    ['YOGUR','🥛'],['GALLO','🍗'],['POLLO','🍗'],['JAMÓN','🥓'],['EMPANADA','🥟'],
+    ['GALLETA','🍪'],['CARAMELO','🍬'],['CHUPETÍN','🍭'],['WAFFLE','🧇'],['PANCAKE','🥞'],
+    ['BURGER','🍔'],['NOODLE','🍜'],['CUPCAKE','🧁'],
+    // Difícil (8+)
+    ['FRUTILLA','🍓'],['ZANAHORIA','🥕'],['BERENJENA','🍆'],['HAMBURGUESA','🍔'],['ENSALADA','🥗'],
+    ['CHOCOLATE','🍫'],['MEDIALUNA','🥐'],['ALFAJORES','🍪'],['MILANESA','🥩'],['ESPAGUETI','SP'],
+    ['SANDWICH','🥪'],['PALOMITAS','🍿'],['PIMIENTO','🫑'],['CALABAZA','🎃'],['ARÁNDANOS','🫐'],
+    ['BIZCOCHO','🍰'],['PASTELITO','🧁'],['MERMELADA','🍓']
+  ]},
+  {id:'tra',cls:'c2',icon:'🚗',name:'Transporte y deportes',words:[
+    // Fácil (2–5)
+    ['AUTO','🚗'],['BUS','🚌'],['TREN','🚆'],['AVIÓN','✈️'],['BARCO','🚢'],
+    ['BICI','🚲'],['MOTO','🏍️'],['TAXI','🚕'],['Vela','⛵'],['SUBTE','🚇'],
+    ['GRÚA','🏗️'],['JEEP','🚙'],['SURF','🏄'],['GOLF','⛳'],['BOXEO','🥊'],
+    ['YOGA','🧘'],['REMOS','🚣'],['ESQUÍ','⛷️'],['TENIS','🎾'],['JUDO','🥋'],
+    ['PESCA','🎣'],['ARCO','🥅'],['MAPA','🗺️'],['RUTA','🛣️'],
+    // Medio (6–7)
+    ['COHETE','🚀'],['CAMIÓN','🚚'],['TRACTOR','🚜'],['TRANVÍA','🚊'],['VAGÓN','🚃'],
+    ['VELERO','⛵'],['LANCHA','🚤'],['CANOA','🛶'],['FÚTBOL','⚽'],['BÁSQUET','🏀'],
+    ['VOLEY','🏐'],['RUGBY','🏉'],['HOCKEY','🏒'],['KARATE',' karate'],['NADAR','🏊'],
+    ['CORRER','🏃'],['SALTAR','🤸'],['PATÍN','🛼'],['ESCUDO','🛡️'],['MEDALLA','🏅'],
+    ['TROFEO','🏆'],['ESTADIO','🏟️'],['PISTA','🏁'],['CASCO','🪖'],
+    // Difícil (8+)
+    ['BICICLETA','🚲'],['HELICÓPTERO','🚁'],['AMBULANCIA','🚑'],['SUBMARINO','🤿'],['MONOPATÍN','🛴'],
+    ['PATINETA','🛹'],['LOCOMOTORA','🚂'],['AEROPLANO','🛩️'],['BOMBEROS','🚒'],['PARACAÍDAS','🪂'],
+    ['TELEFÉRICO','🚡'],['CARAVANA','🚐'],['VELOCIDAD','🏎️'],['CAMPEONATO','🏆'],['BALONCESTO','🏀'],
+    ['ATLETISMO','🏃'],['GIMNASIA','🤸'],['CICLISMO','🚴'],['SNOWBOARD','🏂'],['BADMINTON','🏸']
+  ]},
+  {id:'cas',cls:'c3',icon:'🏠',name:'Casa, escuela y oficios',words:[
+    // Fácil (2–5)
+    ['CASA','🏠'],['CAMA','🛏️'],['SILLA','🪑'],['MESA','🪑'],['LÁPIZ','✏️'],
+    ['LIBRO','📘'],['REGLA','📏'],['RELOJ','⏰'],['TAZA','☕'],['PLATO','🍽️'],
+    ['LLAVE','🔑'],['SOFÁ','🛋️'],['CHEF','🧑‍🍳'],['JUEZ','🧑‍⚖️'],['PILA','🔋'],
+    ['VASO','🥛'],['OLLA','🍲'],['GOMA','🧽'],['TIZA',' chalk'],['BALDE','🪣'],
+    ['BOLSA','🛍️'],['CAJA','📦'],['SOGA','🪢'],['VELA','🕯️'],
+    // Medio (6–7)
+    ['PUERTA','🚪'],['VENTANA','🪟'],['MOCHILA','🎒'],['LÁMPARA','💡'],['TIJERA','✂️'],
+    ['ESCUELA','🏫'],['DOCTOR','🧑‍⚕️'],['PILOTO','🧑‍✈️'],['PINTOR','🧑‍🎨'],['MÚSICO','🧑‍🎤'],
+    ['GRANJA','🧑‍🌾'],['BOMBERO','🧑‍🚒'],['POLICÍA','👮'],['CARTERO','📬'],['PIZARRA','📋'],
+    ['ESPEJO','🪞'],['CUCHILLO','🔪'],['CUCHARA','🥄'],['TENEDOR','🍴'],['ESCOBA','🧹'],
+    ['CEPILLO','🪥'],['JABÓN','🧼'],['TOALLA','🧻'],['ALFOMBRA','🧶'],['CORTINA','🪟'],
+    ['SILLÓN','🛋️'],['TELÉFONO','☎️'],
+    // Difícil (8+)
+    ['CUADERNO','📓'],['ASTRONAUTA','🧑‍🚀'],['CIENTÍFICO','🧑‍🔬'],['ARQUITECTO','👷'],['CARPINTERO','🔨'],
+    ['PELUQUERO','💇'],['MAESTRA','🧑‍🏫'],['BIBLIOTECA','📚'],['COMPUTADORA','💻'],['IMPRESORA','🖨️'],
+    ['MICRÓFONO','🎤'],['AUDÍFONOS','🎧'],['ESTETOSCOPIO','🩺'],['DICCIONARIO','📖'],['CALCULADORA','🧮'],
+    ['MICROONDAS','🍽️'],['HELICÓPTERO','🚁'],['FOTOGRAFÍA','📷'],['CALENDARIO','📅'],['DESTORNILLADOR','🪛']
+  ]},
+  {id:'nat',cls:'c4',icon:'🌳',name:'Naturaleza y espacio',words:[
+    // Fácil (2–5)
+    ['SOL','☀️'],['LUNA','🌙'],['NUBE','☁️'],['FLOR','🌸'],['ÁRBOL','🌲'],
+    ['MAR','🌊'],['FUEGO','🔥'],['NIEVE','❄️'],['ISLA','🏝️'],['HOJA','🍃'],
+    ['RÍO','🏞️'],['ROCA','🪨'],['ROSA','🌹'],['TULIPÁN','🌷'],['LAGO','💧'],
+    ['PINO','🌲'],['RAYO','⚡'],['ARENA','🏜️'],['HIELO','🧊'],['NIDO','🪺'],
+    ['RAMA','🌿'],['SOLAR','🔆'],['MARTE','🔴'],['CIELO','🌤️'],
+    // Medio (6–7)
+    ['LLUVIA','🌧️'],['VOLCÁN','🌋'],['BOSQUE','🌳'],['PALMERA','🌴'],['CACTUS','🌵'],
+    ['TRÉBOL','🍀'],['HONGO','🍄'],['PLANTA','🪴'],['PLAYA','🏖️'],['DESIERTO','🏜️'],
+    ['PLANETA','🪐'],['COMETA','☄️'],['GALAXIA','🌌'],['VIENTO','💨'],['TORMENTA','⛈️'],
+    ['CASCADA','💦'],['PIEDRA','🪨'],['BAMBU','🎋'],['PRADERA','🌾'],['GIRASOL','🌻'],
+    ['COHETE','🚀'],['ECLIPSE','🌑'],['ÓRBITA','🛸'],['JÚPITER','🪐'],
+    // Difícil (8+)
+    ['MONTAÑA','⛰️'],['ESTRELLA','⭐'],['ARCOÍRIS','🌈'],['UNIVERSO','🌌'],['TELESCOPIO','🔭'],
+    ['METEORITO','☄️'],['SATÉLITE','🛰️'],['HURACÁN','🌀'],['TERREMOTO','🌍'],['CONSTELACIÓN','✨'],
+    ['CATARATAS','🏞️'],['PRIMAVERA','🌸'],['INVIERNO','⛄'],['OTONAL','🍂'],['GLACIAR','🧊'],
+    ['MADRUGADA','🌅'],['ATARDECER','🌇'],['ECOSISTEMA','🌿'],['OBSERVATORIO','🔭'],['ASTRONOMÍA','🪐']
+  ]},
+  {id:'jug',cls:'c5',icon:'🎁',name:'Juguetes, música y cuerpo',words:[
+    // Fácil (2–5)
+    ['DADO','🎲'],['OJO','👁️'],['MANO','✋'],['PIE','🦶'],['BOCA','👄'],
+    ['NARIZ','👃'],['PELO','💇'],['DEDO','☝️'],['CODO','💪'],['UÑA','💅'],
+    ['ARPA','🪕'],['TUBA','🎺'],['CORO','🎶'],['NOTA','🎵'],['LEGO','🧱'],
+    ['TREN','🚂'],['OSO','🧸'],['BOLA','⚽'],['MAGIA','🪄'],['JUEGO','🎮'],
+    ['CARTA','🃏'],['PITO','📣'],['SALA','🎪'],['RISA','😄'],
+    // Medio (6–7)
+    ['REGALO','🎁'],['PELOTA','⚽'],['GLOBO','🎈'],['TAMBOR','🥁'],['PIANO','🎹'],
+    ['CORONA','👑'],['ROBOT','🤖'],['MUÑECA','🪆'],['PUZZLE','🧩'],['GUITARRA','🎸'],
+    ['VIOLÍN','🎻'],['FLAUTA','🪈'],['MARACA','🪇'],['CANCIÓN','🎶'],['OREJA','👂'],
+    ['DIENTE','🦷'],['LENGUA','👅'],['BRAZO','💪'],['PIERNA','🦵'],['CABEZA','🙂'],
+    ['CUELLO','🧣'],['CORAZÓN','❤️'],['CEREBRO','🧠'],['HUESO','🦴'],['PULGAR','👍'],
+    ['PEINADO','💇'],['MÁSCARA','🎭'],
+    // Difícil (8+)
+    ['PATINETA','🛹'],['TROMPETA','🎺'],['SAXOFÓN','🎷'],['ACORDEÓN','🪗'],['XILÓFONO','🎵'],
+    ['BATERÍA','🥁'],['MICRÓFONO','🎤'],['ORQUESTA','🎼'],['MELODÍA','🎶'],['CONCIERTO','🎤'],
+    ['VIDEOJUEGO','🎮'],['ROMPECABEZAS','🧩'],['TOBOGÁN','🛝'],['COLUMPIO','🎠'],['CARRUSEL','🎡'],
+    ['RODILLA','🦵'],['TOBILLO','🦶'],['PESTAÑAS','👁️'],['SONRISA','😁'],['ESQUELETO','💀']
+  ]}
+]
+
+// Limpieza de emojis o entradas accidentales en código
+const FIX_EMOJI={'ESPAGUETI':'🍝','KARATE':'🥋','TIZA':'🖍️','VELA':'⛵','CAMELO':'🐪','CASTÓR':'🦫','BÚFALO':'🐃','ERIZODEMAR':'🦔','PAVOREAL':'🦚','BAMBU':'🎋','OTONAL':'🍂','MADRUGADA':'🌅'}
+function cleanLen(w){
+  return w.replace(/\s+/g,'').length
+}
+function diffOf(w){
+  const n=cleanLen(w)
+  return n<=5?'easy':n<=7?'med':'hard'
+}
+function normalizeData(){
+  DATA.forEach(cat=>{
+    const seen=new Set()
+    const clean=[]
+    for(const [rawW,rawI] of cat.words){
+      const w=rawW.toUpperCase().replace(/\s+/g,'')
+      const ico=FIX_EMOJI[w]||rawI
+      if(seen.has(w))continue
+      if(!ico||/^[A-Za-z\s]+$/.test(ico))continue
+      seen.add(w)
+      clean.push([w,ico])
+    }
+    cat.words=clean
+  })
+}
+normalizeData()
+
+const DIFF_LABELS={easy:'⭐ Fácil',med:'⭐⭐ Medio',hard:'⭐⭐⭐ Difícil',all:'🌈 Todas'}
+let gameMode='word',gameDiff='easy',curCat=DATA[0],queue=[],qIdx=0,score=0,locked=false,typed=[]
+
+function speak(text){
+  try{
+    if(!('speechSynthesis' in window))return
+    speechSynthesis.cancel()
+    const u=new SpeechSynthesisUtterance(text)
+    u.lang='es-AR'
+    u.rate=0.9
+    speechSynthesis.speak(u)
+  }catch{}
+}
+function saveCloud(){
+  const player=(()=>{try{return (localStorage.getItem('lolo_player_name')||'').trim()}catch{return ''}})()
+  if(!player||score<=0||!window.LOLO_DB_CONFIG)return
+  const h={apikey:window.LOLO_DB_CONFIG.anonKey,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}
+  fetch(window.LOLO_DB_CONFIG.url+'/rest/v1/lolo_scores?on_conflict=game,player_name',{
+    method:'POST',headers:h,body:JSON.stringify({game:'Lolo Palabras',player_name:player,score})
+  }).catch(()=>{})
+}
+function shuffle(a){
+  const r=a.slice()
+  for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}
+  return r
+}
+function wordsFor(cat,diff){
+  if(diff==='all')return cat.words
+  const list=cat.words.filter(([w])=>diffOf(w)===diff)
+  return list.length>=4?list:cat.words
+}
+
+function renderCats(){
+  const cg=$('cats-grid')
+  cg.innerHTML=''
+  let totalAll=0
+  DATA.forEach(cat=>{
+    totalAll+=cat.words.length
+    const list=wordsFor(cat,gameDiff)
+    const b=document.createElement('button')
+    b.className='cat '+cat.cls
+    b.innerHTML=`<span class="ico">${cat.icon}</span><span>${cat.name}</span><small>${list.length} palabras · ${cat.words.length} total</small>`
+    b.onclick=()=>startCat(cat)
+    cg.append(b)
+  })
+  $('total-words').textContent=`(${totalAll} palabras con voz)`
+}
+
+// Botones de modo
+document.querySelectorAll('.mode-btn').forEach(b=>{
+  b.onclick=()=>{
+    gameMode=b.dataset.mode
+    document.querySelectorAll('.mode-btn').forEach(x=>x.classList.toggle('active',x===b))
+  }
+})
+// Botones de dificultad
+document.querySelectorAll('.diff-btn').forEach(b=>{
+  b.onclick=()=>{
+    gameDiff=b.dataset.diff
+    document.querySelectorAll('.diff-btn').forEach(x=>x.classList.toggle('active',x===b))
+    renderCats()
+  }
+})
+renderCats()
+
+function startCat(cat){
+  curCat=cat
+  queue=shuffle(wordsFor(cat,gameDiff))
+  qIdx=0;locked=false
+  $('menu-view').hidden=true;$('play').hidden=false
+  $('stat-cat').textContent=cat.icon+' '+cat.name
+  $('stat-diff').textContent=DIFF_LABELS[gameDiff]
+  showQ()
+}
+
+function addScore(n){
+  score+=n
+  $('stat-score').textContent='★ '+score
+  saveCloud()
+}
+
+function showQ(){
+  locked=false;typed=[]
+  const [word,ico]=queue[qIdx]
+  $('stat-prog').textContent=(qIdx+1)+' / '+queue.length
+  $('feedback').textContent='';$('feedback').className=''
+  $('btn-next').hidden=true;$('btn-clear').hidden=true;$('btn-hint').hidden=true
+  const vis=$('visual-area'),pa=$('play-area')
+  vis.innerHTML='';pa.innerHTML=''
+  $('btn-say').onclick=()=>speak(word.toLowerCase())
+  const ptsWord=gameDiff==='hard'?40:gameDiff==='med'?30:25
+  const ptsBuild=gameDiff==='hard'?60:gameDiff==='med'?50:40
+
+  if(gameMode==='word'){
+    $('prompt-txt').textContent='¿Qué palabra es este dibujo?'
+    vis.innerHTML=`<div class="big-ico">${ico}</div>`
+    const pool=wordsFor(curCat,gameDiff)
+    const distractors=shuffle(pool.filter(w=>w[0]!==word)).slice(0,3)
+    const opts=shuffle([[word,ico],...distractors])
+    const grid=document.createElement('div');grid.className='choices'
+    opts.forEach(([w])=>{
+      const b=document.createElement('button');b.className='choice';b.textContent=w
+      b.onclick=()=>{
+        if(locked)return
+        if(w===word){
+          locked=true;b.classList.add('ok');addScore(ptsWord)
+          $('feedback').textContent='¡Muy bien! Es '+word+' (+'+ptsWord+')'
+          speak('¡Muy bien! '+word.toLowerCase())
+          $('btn-next').hidden=false
+        }else{
+          b.classList.add('bad');$('feedback').className='err';$('feedback').textContent='Probá otra vez'
+          speak('Probá otra vez')
+        }
+      }
+      grid.append(b)
+    })
+    pa.append(grid)
+    speak(word.toLowerCase())
+  }else if(gameMode==='pic'){
+    $('prompt-txt').textContent='Tocá el dibujo que dice la palabra:'
+    vis.innerHTML=`<div class="big-word">${word}</div>`
+    const pool=wordsFor(curCat,gameDiff)
+    const distractors=shuffle(pool.filter(w=>w[0]!==word)).slice(0,3)
+    const opts=shuffle([[word,ico],...distractors])
+    const grid=document.createElement('div');grid.className='choices'
+    opts.forEach(([w,i])=>{
+      const b=document.createElement('button');b.className='choice ico-opt';b.textContent=i
+      b.onclick=()=>{
+        if(locked)return
+        if(w===word){
+          locked=true;b.classList.add('ok');addScore(ptsWord)
+          $('feedback').textContent='¡Genial! '+word+' (+'+ptsWord+')'
+          speak('¡Genial! '+word.toLowerCase())
+          $('btn-next').hidden=false
+        }else{
+          b.classList.add('bad');$('feedback').className='err';$('feedback').textContent='No es ese, buscá '+word
+          speak('Buscá '+word.toLowerCase())
+        }
+      }
+      grid.append(b)
+    })
+    pa.append(grid)
+    speak('Tocá '+word.toLowerCase())
+  }else{
+    $('prompt-txt').textContent='Armá la palabra tocando las letras:'
+    vis.innerHTML=`<div class="big-ico">${ico}</div>`
+    const target=word.split('')
+    const compact=target.length>=8
+    const slots=document.createElement('div');slots.className='slots'
+    const slotEls=target.map(()=>{
+      const s=document.createElement('div')
+      s.className='slot'+(compact?' compact':'')
+      slots.append(s);return s
+    })
+    const pool=shuffle(target.map((ch,idx)=>({ch,idx})))
+    const lrow=document.createElement('div');lrow.className='letters'
+    const btns=[]
+    function refreshSlots(){
+      slotEls.forEach((s,i)=>{
+        s.textContent=typed[i]?typed[i].ch:''
+        s.classList.toggle('filled',!!typed[i])
+      })
+    }
+    function checkComplete(){
+      if(typed.length===target.length){
+        const built=typed.map(x=>x.ch).join('')
+        if(built===word){
+          locked=true;addScore(ptsBuild)
+          $('feedback').textContent='¡Excelente! '+word+' (+'+ptsBuild+')'
+          speak('¡Excelente! '+word.toLowerCase())
+          $('btn-next').hidden=false;$('btn-clear').hidden=true;$('btn-hint').hidden=true
+        }else{
+          $('feedback').className='err';$('feedback').textContent='Casi... probá de nuevo'
+          speak('Probá de nuevo')
+        }
+      }
+    }
+    pool.forEach(item=>{
+      const b=document.createElement('button')
+      b.className='lbtn'+(compact?' compact':'')
+      b.textContent=item.ch
+      b.onclick=()=>{
+        if(locked||typed.length>=target.length)return
+        b.disabled=true;typed.push({ch:item.ch,btn:b});refreshSlots()
+        speak(item.ch.toLowerCase())
+        checkComplete()
+      }
+      btns.push(b);lrow.append(b)
+    })
+    $('btn-hint').hidden=false
+    $('btn-hint').onclick=()=>{
+      if(locked||typed.length>=target.length)return
+      const need=target[typed.length]
+      const freeBtn=btns.find(bt=>!bt.disabled&&bt.textContent===need)
+      if(freeBtn){freeBtn.disabled=true;typed.push({ch:need,btn:freeBtn});refreshSlots();checkComplete()}
+    }
+    $('btn-clear').hidden=false
+    $('btn-clear').onclick=()=>{
+      if(locked)return
+      typed.forEach(x=>x.btn.disabled=false);typed=[];refreshSlots();$('feedback').textContent=''
+    }
+    pa.append(slots,lrow)
+    speak(word.toLowerCase())
+  }
+}
+
+$('btn-next').onclick=()=>{
+  qIdx++
+  if(qIdx>=queue.length){
+    queue=shuffle(wordsFor(curCat,gameDiff));qIdx=0
+  }
+  showQ()
+}
+$('btn-back').onclick=()=>{
+  $('play').hidden=true;$('menu-view').hidden=false
+}
+</script>
+</body>
+</html>

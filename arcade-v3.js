@@ -167,6 +167,8 @@ function menu(){
  state='menu';$('game').hidden=true;$('menu').hidden=false
  const pz=$('pick-puzzle')
  if(pz)pz.onclick=()=>{location.href='rompecabezas.html'}
+ const pw=$('pick-words')
+ if(pw)pw.onclick=()=>{location.href='palabras.html'}
  const plat=$('pick-plat')
  if(plat)plat.onclick=()=>{
   mode=-1;$('menu').hidden=true;$('game').hidden=false;$('titlebar').textContent='Lolo sobre ruedas'
