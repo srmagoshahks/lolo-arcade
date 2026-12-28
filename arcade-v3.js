@@ -171,6 +171,8 @@ function menu(){
  if(pw)pw.onclick=()=>{location.href='palabras.html'}
  const pn=$('pick-nums')
  if(pn)pn.onclick=()=>{location.href='numeros.html'}
+ const pl=$('pick-logic')
+ if(pl)pl.onclick=()=>{location.href='logica.html'}
  const plat=$('pick-plat')
  if(plat)plat.onclick=()=>{
   mode=-1;$('menu').hidden=true;$('game').hidden=false;$('titlebar').textContent='Lolo sobre ruedas'

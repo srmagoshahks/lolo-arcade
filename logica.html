@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Lolo Lógica y Formas</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;color:#122a5a;font:900 16px 'Trebuchet MS',Arial,sans-serif;background:linear-gradient(180deg,#59c6ff 0%,#a9e4ff 55%,#dff6ff 82%,#bfe8a8 100%);min-height:100dvh;display:flex;flex-direction:column;align-items:center}
+header{width:100%;max-width:780px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;flex-wrap:wrap}
+button,.btn{cursor:pointer;font:inherit;color:#122a5a;background:linear-gradient(#fff58c,#ffda28 58%,#ffac14);border:3px solid #122a5a;border-radius:50px;padding:8px 16px;box-shadow:inset 0 2px 0 #fffc,0 3px 0 #122a5a;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.alt{background:linear-gradient(#ffffff,#d8f0ff)}
+button:active,.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #122a5a}
+.title{font-size:clamp(18px,3.6vw,25px);background:linear-gradient(#fff28f,#ffca32);border:3px solid #122a5a;border-radius:18px;padding:5px 16px;box-shadow:0 3px 0 #122a5a}
+.pill{background:linear-gradient(#fffef4,#ffe998);border:2.5px solid #122a5a;border-radius:24px;padding:6px 12px;box-shadow:0 2px 0 #122a5a;font-size:14px}
+main{width:min(95vw,760px);padding:8px 0 36px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.section-lbl{font-size:clamp(15px,3vw,18px);color:#122a5a;margin:4px 0 0;background:#fffef4cc;border:2px solid #122a5a;border-radius:20px;padding:4px 14px}
+.diffs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%}
+.diff-btn{padding:8px 16px;font-size:14px;border-width:2.5px;background:linear-gradient(#fffef8,#e3f4ff);box-shadow:0 3px 0 #122a5a26}
+.diff-btn.active{background:linear-gradient(#fff58c,#ffcb2f);box-shadow:0 3px 0 #122a5a}
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:100%}
+@media(max-width:480px){.modes{grid-template-columns:1fr}}
+.mode-card{border-radius:24px;padding:18px 12px;flex-direction:column;gap:6px;font-size:18px;border-width:3px;box-shadow:0 6px 0 #122a5a26;color:#122a5a}
+.mode-card .ico{font-size:44px;line-height:1.05}
+.mode-card small{font-size:12px;color:#2e4c7d;background:#fffef4cc;border-radius:12px;padding:2px 8px}
+.m0{background:linear-gradient(180deg,#fffef4,#ffe68a)}
+.m1{background:linear-gradient(180deg,#fffef4,#b5e8ff)}
+.m2{background:linear-gradient(180deg,#fffef4,#dfd1ff)}
+.m3{background:linear-gradient(180deg,#fffef4,#c4f0b2)}
+#play{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.play-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.card-box{width:100%;background:linear-gradient(180deg,#fffef8,#eef8ff);border:3.5px solid #122a5a;border-radius:28px;padding:20px 14px;box-shadow:0 7px 0 #122a5a26;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.prompt{font-size:clamp(18px,3.8vw,23px);margin:0}
+.seq-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:12px;background:#fffef4;border:2.5px solid #122a5a;border-radius:22px;max-width:100%}
+.seq-cell{width:clamp(46px,11vw,62px);height:clamp(46px,11vw,62px);display:grid;place-items:center;font-size:clamp(30px,7vw,42px);background:#eef8ff;border:2.5px solid #122a5a;border-radius:14px}
+.seq-cell.q{background:#fff6a8;border-style:dashed;font-size:32px}
+.big-shape{display:grid;place-items:center;padding:10px;background:#fffef4;border:3px solid #122a5a;border-radius:24px;min-width:150px;min-height:150px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:460px}
+.choice{border-radius:22px;padding:14px 10px;min-height:92px;background:linear-gradient(#ffffff,#e4f4ff);border-width:3px;font-size:clamp(42px,10vw,60px);display:grid;place-items:center}
+.choice.txt{font-size:clamp(17px,4vw,22px);min-height:74px}
+.choice.ok{background:linear-gradient(#9effa4,#42cf5c)!important;border-color:#136628}
+.choice.bad{background:linear-gradient(#ff9eb5,#ff4d72)!important;color:#fff}
+#feedback{min-height:26px;font-size:20px;color:#14803c}
+#feedback.err{color:#c9123a}
+.mascot{width:64px;height:auto;filter:drop-shadow(0 3px 0 #fff)}
+</style>
+</head>
+<body>
+<header>
+  <a href="juegos.html" class="btn alt">☰ Menú</a>
+  <div class="title">🧠 Lolo Lógica y Formas</div>
+  <span class="pill" id="stat-score">★ 0</span>
+</header>
+
+<main id="menu-view">
+  <img class="mascot" src="assets/lolo.png" alt="Lolo">
+  <div class="section-lbl">1. Elegí la dificultad</div>
+  <div class="diffs">
+    <button class="diff-btn active" data-diff="easy">⭐ Fácil</button>
+    <button class="diff-btn" data-diff="med">⭐⭐ Medio</button>
+    <button class="diff-btn" data-diff="hard">⭐⭐⭐ Difícil</button>
+  </div>
+
+  <div class="section-lbl">2. Elegí qué querés jugar</div>
+  <div class="modes">
+    <button class="mode-card m0" data-mode="odd"><span class="ico">🕵️</span><span>Encontrar el intruso</span><small>¿Cuál no pertenece al grupo?</small></button>
+    <button class="mode-card m1" data-mode="seq"><span class="ico">🔁</span><span>Completar la serie</span><small>¿Qué dibujo sigue en el patrón?</small></button>
+    <button class="mode-card m2" data-mode="shape"><span class="ico">🔷</span><span>Formas y colores</span><small>Reconocé figuras y colores</small></button>
+    <button class="mode-card m3" data-mode="shadow"><span class="ico">👤</span><span>Encajar la sombra</span><small>¿Qué figura es igual a la sombra?</small></button>
+  </div>
+</main>
+
+<main id="play" hidden>
+  <div class="play-top">
+    <button class="alt" id="btn-back">← Modos</button>
+    <span class="pill" id="stat-mode"></span>
+    <span class="pill" id="stat-diff"></span>
+    <span class="pill" id="stat-round">Ronda 1</span>
+  </div>
+  <div class="card-box">
+    <p class="prompt" id="prompt-txt"></p>
+    <div id="visual-area"></div>
+    <button class="alt" id="btn-say">🔊 Escuchar</button>
+    <div id="feedback"></div>
+    <div class="choices" id="choices-grid"></div>
+    <button id="btn-next" hidden>Siguiente →</button>
+  </div>
+</main>
+
+<script src="top10-config.js?v=42"></script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+
+const GROUPS=[
+  {name:'animales',items:['🐮','🐻','🐱','🐶','🦆','🦁','🐵','🐸','🐰','🐢','🦊','🐘']},
+  {name:'frutas',items:['🍎','🍌','🍐','🍇','🍍','🍉','🍊','🍓','🍋','🍒','🍑','🥝']},
+  {name:'vehículos',items:['🚗','🚌','🚆','✈️','🚢','🚲','🏍️','🚕','🚀','🚚','🚜','🚁']},
+  {name:'juguetes',items:['🎁','⚽','🎈','🥁','🎹','🎲','🧸','🧩','🤖','🛹','🎮','🪁']},
+  {name:'escuela',items:['✏️','📘','📏','🎒','✂️','📓','🖌️','🖍️','📚','🧮','📋','🖇️']},
+  {name:'ropa',items:['👕','👖','👗','🧢','👟','🧦','🧥','🧣','🧤','👟','🎀','👒']},
+  {name:'comida dulce',items:['🎂','🍦','🍩','🍪','🍫','🍬','🍭','🍰','🧁','🥞','🧇','🍮']}
+]
+
+const SHAPES=[
+  {id:'circle',name:'círculo',lvl:0,svg:c=>`<circle cx="50" cy="50" r="38" fill="${c}" stroke="#122a5a" stroke-width="5"/>`},
+  {id:'square',name:'cuadrado',lvl:0,svg:c=>`<rect x="14" y="14" width="72" height="72" rx="10" fill="${c}" stroke="#122a5a" stroke-width="5"/>`},
+  {id:'triangle',name:'triángulo',lvl:0,svg:c=>`<polygon points="50,12 88,84 12,84" fill="${c}" stroke="#122a5a" stroke-width="5" stroke-linejoin="round"/>`},
+  {id:'star',name:'estrella',lvl:0,svg:c=>`<polygon points="50,8 61,35 90,37 68,56 75,85 50,70 25,85 32,56 10,37 39,35" fill="${c}" stroke="#122a5a" stroke-width="5" stroke-linejoin="round"/>`},
+  {id:'heart',name:'corazón',lvl:0,svg:c=>`<path d="M50 85 C15 62 12 24 34 20 C44 18 49 27 50 32 C51 27 56 18 66 20 C88 24 85 62 50 85Z" fill="${c}" stroke="#122a5a" stroke-width="5" stroke-linejoin="round"/>`},
+  {id:'rect',name:'rectángulo',lvl:1,svg:c=>`<rect x="8" y="24" width="84" height="52" rx="8" fill="${c}" stroke="#122a5a" stroke-width="5"/>`},
+  {id:'diamond',name:'rombo',lvl:1,svg:c=>`<polygon points="50,8 86,50 50,92 14,50" fill="${c}" stroke="#122a5a" stroke-width="5" stroke-linejoin="round"/>`},
+  {id:'oval',name:'óvalo',lvl:1,svg:c=>`<ellipse cx="50" cy="50" rx="42" ry="26" fill="${c}" stroke="#122a5a" stroke-width="5"/>`},
+  {id:'pentagon',name:'pentágono',lvl:2,svg:c=>`<polygon points="50,10 88,38 74,84 26,84 12,38" fill="${c}" stroke="#122a5a" stroke-width="5" stroke-linejoin="round"/>`},
+  {id:'hexagon',name:'hexágono',lvl:2,svg:c=>`<polygon points="50,8 86,28 86,72 50,92 14,72 14,28" fill="${c}" stroke="#122a5a" stroke-width="5" stroke-linejoin="round"/>`},
+  {id:'moon',name:'medialuna',lvl:2,svg:c=>`<path d="M62 14 A36 36 0 1 0 80 76 A28 28 0 1 1 62 14Z" fill="${c}" stroke="#122a5a" stroke-width="5" stroke-linejoin="round"/>`}
+]
+const COLORS=[
+  {name:'rojo',hex:'#ff5c77'},
+  {name:'amarillo',hex:'#ffd836'},
+  {name:'azul',hex:'#3db8ff'},
+  {name:'verde',hex:'#5cd65c'},
+  {name:'naranja',hex:'#ff9933'},
+  {name:'violeta',hex:'#b47bff'}
+]
+
+const DIFF_LBL={easy:'⭐ Fácil',med:'⭐⭐ Medio',hard:'⭐⭐⭐ Difícil'}
+const MODE_LBL={odd:'🕵️ Intruso',seq:'🔁 Series',shape:'🔷 Formas',shadow:'👤 Sombras'}
+const DIFF_LVL={easy:0,med:1,hard:2}
+
+let gameDiff='easy',gameMode='odd',round=1,score=0,locked=false
+
+function speak(text){
+  try{
+    if(!('speechSynthesis' in window))return
+    speechSynthesis.cancel()
+    const u=new SpeechSynthesisUtterance(text)
+    u.lang='es-AR';u.rate=0.92
+    speechSynthesis.speak(u)
+  }catch{}
+}
+function saveCloud(){
+  const player=(()=>{try{return (localStorage.getItem('lolo_player_name')||'').trim()}catch{return ''}})()
+  if(!player||score<=0||!window.LOLO_DB_CONFIG)return
+  const h={apikey:window.LOLO_DB_CONFIG.anonKey,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}
+  fetch(window.LOLO_DB_CONFIG.url+'/rest/v1/lolo_scores?on_conflict=game,player_name',{
+    method:'POST',headers:h,body:JSON.stringify({game:'Lolo Lógica y Formas',player_name:player,score})
+  }).catch(()=>{})
+}
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function shuffle(a){
+  const r=a.slice()
+  for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}
+  return r
+}
+function addScore(n){score+=n;$('stat-score').textContent='★ '+score;saveCloud()}
+function shapeSvg(sh,color,size=72){
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}">${sh.svg(color)}</svg>`
+}
+
+document.querySelectorAll('.diff-btn').forEach(b=>{
+  b.onclick=()=>{
+    gameDiff=b.dataset.diff
+    document.querySelectorAll('.diff-btn').forEach(x=>x.classList.toggle('active',x===b))
+  }
+})
+document.querySelectorAll('.mode-card').forEach(b=>{
+  b.onclick=()=>{
+    gameMode=b.dataset.mode;round=1
+    $('menu-view').hidden=true;$('play').hidden=false
+    $('stat-mode').textContent=MODE_LBL[gameMode]
+    $('stat-diff').textContent=DIFF_LBL[gameDiff]
+    showQ()
+  }
+})
+
+function showQ(){
+  locked=false
+  const pts=gameDiff==='hard'?40:gameDiff==='med'?30:25
+  $('stat-round').textContent='Ronda '+round
+  $('feedback').textContent='';$('feedback').className=''
+  $('btn-next').hidden=true
+  const vis=$('visual-area'),cg=$('choices-grid')
+  vis.innerHTML='';cg.innerHTML=''
+  let sayText=''
+
+  if(gameMode==='odd'){
+    const gPick=shuffle(GROUPS)
+    const mainG=gPick[0],otherG=gPick[1]
+    const mains=shuffle(mainG.items).slice(0,3)
+    const oddItem=shuffle(otherG.items)[0]
+    const opts=shuffle([...mains.map(i=>({i,ok:false})),{i:oddItem,ok:true}])
+    $('prompt-txt').textContent=`¿Cuál NO es del grupo de ${mainG.name}?`
+    sayText=`¿Cuál no es del grupo de ${mainG.name}?`
+    opts.forEach(opt=>{
+      const b=document.createElement('button');b.className='choice';b.textContent=opt.i
+      b.onclick=()=>{
+        if(locked)return
+        if(opt.ok){
+          locked=true;b.classList.add('ok');addScore(pts)
+          $('feedback').textContent=`¡Muy bien! Ese no era de ${mainG.name} (+${pts})`
+          speak('¡Muy bien!');$('btn-next').hidden=false
+        }else{
+          b.classList.add('bad');$('feedback').className='err';$('feedback').textContent='Ese sí pertenece, probá otro'
+          speak('Probá otro')
+        }
+      }
+      cg.append(b)
+    })
+  }else if(gameMode==='seq'){
+    const pool=shuffle(['⭐','🔵','🍎','🍌','🚗','🐻','🎁','🌸','❤️','🌙','🎈','🐸'])
+    const A=pool[0],B=pool[1],C=pool[2]
+    let seq=[],ans=''
+    if(gameDiff==='easy'){seq=[A,B,A,B];ans=A}
+    else if(gameDiff==='med'){if(Math.random()>.5){seq=[A,A,B,A,A];ans=B}else{seq=[A,B,C,A,B];ans=C}}
+    else{if(Math.random()>.5){seq=[A,B,C,B,A,B];ans=C}else{seq=[A,B,B,A,B];ans=B}}
+    $('prompt-txt').textContent='¿Qué dibujo sigue en la serie?'
+    sayText='¿Qué dibujo sigue en la serie?'
+    const row=document.createElement('div');row.className='seq-row'
+    seq.forEach(item=>{const c=document.createElement('div');c.className='seq-cell';c.textContent=item;row.append(c)})
+    const q=document.createElement('div');q.className='seq-cell q';q.textContent='?'
+    row.append(q);vis.append(row)
+    const opts=shuffle([ans,...pool.filter(x=>x!==ans).slice(0,3)])
+    opts.forEach(item=>{
+      const b=document.createElement('button');b.className='choice';b.textContent=item
+      b.onclick=()=>{
+        if(locked)return
+        if(item===ans){
+          locked=true;q.textContent=ans;q.classList.remove('q');b.classList.add('ok');addScore(pts)
+          $('feedback').textContent=`¡Excelente! Seguía ese (+${pts})`
+          speak('¡Excelente!');$('btn-next').hidden=false
+        }else{
+          b.classList.add('bad');$('feedback').className='err';$('feedback').textContent='Mirá bien el patrón y probá otra vez'
+          speak('Probá otra vez')
+        }
+      }
+      cg.append(b)
+    })
+  }else if(gameMode==='shape'){
+    const avail=SHAPES.filter(s=>s.lvl<=DIFF_LVL[gameDiff])
+    const target=avail[rand(0,avail.length-1)]
+    const color=COLORS[rand(0,COLORS.length-1)]
+    const askColor=gameDiff==='hard'&&Math.random()>.35
+    if(askColor){
+      $('prompt-txt').textContent=`Tocá: ${target.name} ${color.name}`
+      sayText=`Tocá el ${target.name} de color ${color.name}`
+      const opts=shuffle([
+        {sh:target,col:color,ok:true},
+        {sh:avail.find(s=>s.id!==target.id)||target,col:color,ok:false},
+        {sh:target,col:COLORS.find(c=>c.name!==color.name)||color,ok:false},
+        {sh:shuffle(avail.filter(s=>s.id!==target.id))[0]||target,col:shuffle(COLORS.filter(c=>c.name!==color.name))[0]||color,ok:false}
+      ])
+      opts.forEach(o=>{
+        const b=document.createElement('button');b.className='choice';b.innerHTML=shapeSvg(o.sh,o.col.hex,74)
+        b.onclick=()=>{
+          if(locked)return
+          if(o.ok){
+            locked=true;b.classList.add('ok');addScore(pts)
+            $('feedback').textContent=`¡Genial! ${target.name} ${color.name} (+${pts})`
+            speak('¡Genial!');$('btn-next').hidden=false
+          }else{
+            b.classList.add('bad');$('feedback').className='err';$('feedback').textContent='Probá otra vez'
+            speak('Probá otra vez')
+          }
+        }
+        cg.append(b)
+      })
+    }else{
+      $('prompt-txt').textContent='¿Qué forma es esta?'
+      sayText='¿Qué forma es esta?'
+      const box=document.createElement('div');box.className='big-shape';box.innerHTML=shapeSvg(target,color.hex,120)
+      vis.append(box)
+      const opts=shuffle([target,...shuffle(avail.filter(s=>s.id!==target.id)).slice(0,3)])
+      opts.forEach(sh=>{
+        const b=document.createElement('button');b.className='choice txt';b.textContent=sh.name.toUpperCase()
+        b.onclick=()=>{
+          if(locked)return
+          if(sh.id===target.id){
+            locked=true;b.classList.add('ok');addScore(pts)
+            $('feedback').textContent=`¡Muy bien! Es ${target.name.toUpperCase()} (+${pts})`
+            speak('¡Muy bien! '+target.name);$('btn-next').hidden=false
+          }else{
+            b.classList.add('bad');$('feedback').className='err';$('feedback').textContent='Probá otra vez'
+            speak('Probá otra vez')
+          }
+        }
+        cg.append(b)
+      })
+    }
+  }else{
+    // Sombras: mostrar la silueta oscura de una forma geométrica y elegir cuál coincide
+    const avail=SHAPES.filter(s=>s.lvl<=DIFF_LVL[gameDiff])
+    const target=avail[rand(0,avail.length-1)]
+    const color=COLORS[rand(0,COLORS.length-1)]
+    $('prompt-txt').textContent='¿Qué figura encaja en esta sombra?'
+    sayText='¿Qué figura encaja en esta sombra?'
+    const box=document.createElement('div');box.className='big-shape';box.innerHTML=shapeSvg(target,'#1f2c52',120)
+    vis.append(box)
+    const opts=shuffle([target,...shuffle(avail.filter(s=>s.id!==target.id)).slice(0,3)])
+    opts.forEach((sh,idx)=>{
+      const col=sh.id===target.id?color.hex:COLORS[(idx+2)%COLORS.length].hex
+      const b=document.createElement('button');b.className='choice';b.innerHTML=shapeSvg(sh,col,74)
+      b.onclick=()=>{
+        if(locked)return
+        if(sh.id===target.id){
+          locked=true;box.innerHTML=shapeSvg(target,color.hex,120);b.classList.add('ok');addScore(pts)
+          $('feedback').textContent=`¡Encajó perfecto! Es ${target.name} (+${pts})`
+          speak('¡Encajó perfecto! '+target.name);$('btn-next').hidden=false
+        }else{
+          b.classList.add('bad');$('feedback').className='err';$('feedback').textContent='Esa forma no coincide, probá otra'
+          speak('Probá otra')
+        }
+      }
+      cg.append(b)
+    })
+  }
+
+  $('btn-say').onclick=()=>speak(sayText)
+  speak(sayText)
+}
+
+$('btn-next').onclick=()=>{round++;showQ()}
+$('btn-back').onclick=()=>{$('play').hidden=true;$('menu-view').hidden=false}
+</script>
+</body>
+</html>
