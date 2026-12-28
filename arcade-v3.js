@@ -1,13 +1,14 @@
 'use strict'
 const $=id=>document.getElementById(id), c=$('board').getContext('2d')
-const names=['Lolo Flipper','Lolo Skate Park','Lolo Atrapa Regalos','Lolo Rompeladrillos','Lolo Burbujas','Lolo Memoria']
+const names=['Lolo Flipper','Lolo Skate Park','Lolo Atrapa Regalos','Lolo Rompeladrillos','Lolo Burbujas','Lolo Memoria','Lolo Constructor']
 const hints=[
  'Lanzá con espacio o el botón. Mové paletas con ← y →. Bajá las 3 tarjetas para +500 y sumá puntos para ganar bolas extra.',
  'Cambiá de carril con ← y →. Saltá con espacio o por las rampas. Llegá a la meta del recorrido con tus 3 vidas.',
  'Mantené ← o → o arrastrá a Lolo. ¡Juntá puntos atrapando regalos y juguetes! Tenés 3 vidas.',
  'Arrastrá o usá ← y → para mover a Lolo. Lanzá con espacio o el botón. ¡Rompé todos los bloques con la patineta sobre la cabeza!',
  'Apuntá arrastrando o con ← y →. Lanzá con espacio o el botón. ¡Limpiá todas las burbujas juntando 3 iguales!',
- 'Tocá dos tarjetas para encontrar pares (+50 pts). Empieza con 6 y suma más en cada nivel. Solo perdés 1 corazón si errás 3 veces seguidas.'
+ 'Tocá dos tarjetas para encontrar pares (+50 pts). Empieza con 6 y suma más en cada nivel. Solo perdés 1 corazón si errás 3 veces seguidas.',
+ 'Tocá la pantalla, Espacio o Soltar para apilar la caja justo arriba de la anterior. ¡Construí la torre más alta con tus 3 vidas!'
 ]
 c.scale(2,2)
 let level=0,banner=0,count=0,mode,state='menu',score,t,life,ball,arms,x,lane,jump,items,next,flash,dist,pops,drag
@@ -158,9 +159,9 @@ function menu(){
  names.forEach((n,i)=>{
   let el=$('pick'+i)||document.createElement('button')
   const imgSrc=i>=3?'assets/game'+i+'.jpg':'assets/game'+i+'.webp'
-  const sub=['Golpeá estrellas y tarjetas','Saltá y esquivá conos','Juntá regalos y ositos','Rebotá con la patineta','Juntá 3 burbujas iguales','Encontrá los pares'][i]
+  const sub=['Golpeá estrellas y tarjetas','Saltá y esquivá conos','Juntá regalos y ositos','Rebotá con la patineta','Juntá 3 burbujas iguales','Encontrá los pares','Apilá la torre de cajas'][i]
   el.id='pick'+i;el.innerHTML='<img alt="" src="'+imgSrc+'">'+n+'<small>'+sub+' · Récord '+best[i]+'</small><span>Jugar</span>'
-  el.onclick=()=>{mode=i;$('menu').hidden=true;$('game').hidden=false;$('titlebar').textContent=n;$('left').hidden=i===5;$('right').hidden=i===5;$('action').hidden=i===2||i===5;$('action').textContent=i===1?'Saltar':'Lanzar';init();dialog('ready')}
+  el.onclick=()=>{mode=i;$('menu').hidden=true;$('game').hidden=false;$('titlebar').textContent=n;$('left').hidden=i===5||i===6;$('right').hidden=i===5||i===6;$('action').hidden=i===2||i===5;$('action').textContent=i===1?'Saltar':i===6?'Soltar':'Lanzar';init();dialog('ready')}
   const topBox=$('top10')
   if(topBox)$('menu').insertBefore(el,topBox);else $('menu').append(el)
  })
@@ -210,6 +211,8 @@ function checkExtraBall(){
 let bricks=[],bballs=[],powers=[],padW=92,wideT=0,slowT=0
 let bGrid=[],bShot=null,bAngle=-Math.PI/2,bCurCol=0,bNextCol=1,bShotsCount=0
 let memCards=[],memOpen=[],memLock=0,memMiss=0,memPairs=0,memTotalPairs=3
+let stBoxes=[],stCur=null,stDir=1,stGoal=10,stCamY=0
+const stColors=[['#ff7fa8','#e83b72'],['#ffd84d','#ffaa18'],['#5cd4ff','#1c94e8'],['#8ee06b','#44b047'],['#c28cff','#894de0']]
 const memKinds=['lolo','gift','toy','ball','star','balloon','crown','heart']
 const bCols=['#ff4d7d','#3cc8ff','#ffd836','#5ed958','#b47bff']
 const BR=18,B_TOP=56,B_ROW_H=31,B_ORIGIN_X=36,B_COLS=8
@@ -555,6 +558,85 @@ function memoryScene(){
   c.fillText('Errores seguidos: '+memMiss+'/3',180,468)
  }
 }
+function makeStacker(lv){
+ stGoal=10+lv*2
+ stCamY=0;stDir=1
+ const baseW=lv<2?170:Math.max(125,165-lv*3)
+ stBoxes=[{x:180-baseW/2,w:baseW,y:406,h:28,c1:'#e5a664',c2:'#bd7438',base:true}]
+ spawnStackBox()
+}
+function spawnStackBox(){
+ const top=stBoxes[stBoxes.length-1]
+ const col=stColors[stBoxes.length%stColors.length]
+ stCur={x:20,w:top.w,y:top.y-32,h:28,c1:col[0],c2:col[1]}
+ stDir=stBoxes.length%2?1:-1
+ if(stDir<0)stCur.x=340-stCur.w
+}
+function dropStackBox(){
+ if(!stCur)return
+ const top=stBoxes[stBoxes.length-1]
+ const left=Math.max(stCur.x,top.x)
+ const right=Math.min(stCur.x+stCur.w,top.x+top.w)
+ const overlap=right-left
+ if(overlap<=4){
+  loseLife(stCur.x+stCur.w/2,stCur.y-stCamY,'¡Se cayó la caja!')
+  if(life>0)spawnStackBox()
+  return
+ }
+ const diff=Math.abs(stCur.x-top.x)
+ if(diff<=7){
+  // Encastre perfecto: mantiene todo el ancho
+  stBoxes.push({x:top.x,w:top.w,y:top.y-28,h:28,c1:stCur.c1,c2:stCur.c2})
+  add(40,top.x+top.w/2,top.y-42-stCamY,'¡Perfecto +40!')
+ }else{
+  stBoxes.push({x:left,w:overlap,y:top.y-28,h:28,c1:stCur.c1,c2:stCur.c2})
+  add(20,left+overlap/2,top.y-42-stCamY,'+20')
+ }
+ const built=stBoxes.length-1
+ if(built<stGoal)spawnStackBox()
+ else stCur=null
+}
+function stackerUpdate(dt){
+ const spd=95+Math.min(185,level*14+(stBoxes.length*4))
+ const targetCam=Math.min(0,stBoxes[stBoxes.length-1].y-270)
+ stCamY+=(targetCam-stCamY)*Math.min(1,dt*8)
+ if(!stCur)return
+ stCur.x+=stDir*spd*dt
+ if(stCur.x<12){stCur.x=12;stDir=1}
+ if(stCur.x+stCur.w>348){stCur.x=348-stCur.w;stDir=-1}
+}
+function stackerScene(){
+ const p=dayPalettes[level%dayPalettes.length]
+ rect(0,0,360,480,grad(0,480,p.skyA,p.skyB,p.skyC))
+ c.save();c.globalAlpha=.22;c.drawImage(sky[roundInfo(level)[1]],180,0,900,450,0,0,360,340);c.restore()
+ cloud((65+t*6)%420-40,78,.8);cloud((265+t*5)%420-40,62,.65)
+ c.save();c.translate(0,-stCamY)
+ // Piso y locales en la base de la torre
+ miniShop(8,332,68,94,p.shopL,p.awnA,white)
+ miniShop(284,332,68,94,p.shopR,p.awnB,white)
+ rect(0,420,360,120,grad(420,120,p.grassA,p.grassB,p.grassC))
+ rect(0,434,360,80,grad(434,80,p.floorA,p.floorB,p.floorC))
+ line([0,434,360,434],2.5,navy)
+ // Mascota original de Lolo alentando al lado de la torre
+ c.drawImage($('logo'),250,60,760,655,14,368,66,58)
+ // Cajas apiladas
+ for(const b of stBoxes){
+  box(b.x,b.y+3,b.w,b.h,5,'#122a5a33')
+  box(b.x,b.y,b.w,b.h,5,grad(b.y,b.h,b.c1,b.c2),navy,2.3)
+  if(!b.base){
+   line([b.x+b.w/2,b.y+2,b.x+b.w/2,b.y+b.h-2],4,'#fff49e')
+  }else{
+   line([b.x+8,b.y+14,b.x+b.w-8,b.y+14],2.5,'#8a4f1f')
+  }
+ }
+ // Caja en movimiento
+ if(stCur){
+  box(stCur.x,stCur.y+3,stCur.w,stCur.h,5,'#122a5a33')
+  box(stCur.x,stCur.y,stCur.w,stCur.h,5,grad(stCur.y,stCur.h,stCur.c1,stCur.c2),navy,2.4)
+  line([stCur.x+stCur.w/2,stCur.y+2,stCur.x+stCur.w/2,stCur.y+stCur.h-2],4,'#fff49e')
+ }
+ c.restore()
+}
 function startRound(){
  score=checkpoint
  count=banner=t=jump=flash=dist=buffer=stuck=launches=shieldT=cardsTimer=cardsCombo=0
@@ -572,6 +654,7 @@ function startRound(){
  if(mode===3){makeBricks(level);totalBricks=Math.max(1,bricks.length);serveBreakout()}
  if(mode===4){makeBubbles(level);totalBubbles=Math.max(1,bubblesLeft())}
  if(mode===5){makeMemory(level)}
+ if(mode===6){makeStacker(level)}
  if(mode===0)applyPinMesa(selectedMesa)
 }
 function fmtTime(sec){
@@ -594,6 +677,9 @@ function objective(){
  }
  if(mode===5){
   return 'Nivel '+(level+1)+' · '+roundInfo(level)[0]+' · Encontrá los '+memTotalPairs+' pares iguales.'
+ }
+ if(mode===6){
+  return 'Nivel '+(level+1)+' · '+roundInfo(level)[0]+' · Apilá '+stGoal+' cajas para completar la torre.'
  }
  return 'Nivel '+(level+1)+' · '+roundInfo(level)[0]+' · Meta: '+goal+' pts. Doble por '+['los paquetes','las pelotas','los ositos','las estrellas','los globos','las coronas'][level%6]+' con halo.'
 }
@@ -663,6 +749,7 @@ function press(id,k){
   bballs.forEach(bb=>{if(bb.wait){bb.wait=false;bb.u=(Math.random()>.5?1:-1)*(105+Math.min(70,level*4));bb.v=-(255+Math.min(130,level*7))}})
  }
  if(mode===4)fireBubble()
+ if(mode===6)dropStackBox()
  }else if(mode===1)lane=Math.max(0,Math.min(2,lane+(k==='left'?-1:1)))
 }
 const down=k=>t<taps[k]||[...held.values()].includes(k)
@@ -683,6 +770,7 @@ $('board').onpointerdown=e=>{
   const px=e.offsetX*360/$('board').clientWidth,py=e.offsetY*480/$('board').clientHeight
   memoryClick(px,py)
  }
+ if(mode===6)dropStackBox()
 }
 $('board').onpointermove=e=>{
  if(drag==null)return
@@ -1292,20 +1380,22 @@ function frame(now){
    acc+=dt
    while(acc>=1/240){
     acc-=1/240;t+=1/240
-    if(mode===5)memoryUpdate(1/240)
+    if(mode===6)stackerUpdate(1/240)
+    else if(mode===5)memoryUpdate(1/240)
     else if(mode===4)bubblesUpdate(1/240)
     else if(mode===3)breakout(1/240)
     else if(mode)run(1/240)
     else pin(1/240)
     // Objetivos naturales por juego (sin cronómetro)
-    const cleared=(mode===1&&(dist/16)>=goal)||(mode===2&&(score-checkpoint)>=goal)||(mode===3&&!bricks.length)||(mode===4&&!bubblesLeft())||(mode===5&&memPairs>=memTotalPairs)
+    const cleared=(mode===1&&(dist/16)>=goal)||(mode===2&&(score-checkpoint)>=goal)||(mode===3&&!bricks.length)||(mode===4&&!bubblesLeft())||(mode===5&&memPairs>=memTotalPairs)||(mode===6&&stBoxes.length-1>=stGoal)
     if(cleared){dialog(level===TOTAL_LEVELS-1?'end':'next');break}
     if(!life){if(!loseMsg)loseMsg='¡Sin vidas!';dialog('retry');break}
    }
    banner-=dt;pops=pops.filter(p=>(p.a-=dt)>0)
   }
   rect(0,0,360,480,'#62c8ff')
-  if(mode===5)memoryScene()
+  if(mode===6)stackerScene()
+  else if(mode===5)memoryScene()
   else if(mode===4)bubblesScene()
   else if(mode===3)breakoutScene()
   else if(mode)scene()
@@ -1342,6 +1432,10 @@ function frame(now){
   }else if(mode===5){
    barLabel=rInfo[0]+' · '+memPairs+'/'+memTotalPairs+' pares'
    barRatio=clamp(memPairs/Math.max(1,memTotalPairs),0,1)
+  }else if(mode===6){
+   const built=Math.max(0,stBoxes.length-1)
+   barLabel=rInfo[0]+' · '+built+'/'+stGoal+' cajas'
+   barRatio=clamp(built/Math.max(1,stGoal),0,1)
   }
   // Barra superior de progreso natural estilo Lolo
   box(8,5,344,24,12,'#fffef4f0',navy,2.4)
