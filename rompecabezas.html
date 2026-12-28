@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Lolo Rompecabezas</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;color:#122a5a;font:900 16px 'Trebuchet MS',Arial,sans-serif;background:linear-gradient(180deg,#59c6ff 0%,#a9e4ff 55%,#dff6ff 82%,#bfe8a8 100%);min-height:100dvh;display:flex;flex-direction:column;align-items:center}
+header{width:100%;max-width:1100px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;flex-wrap:wrap}
+button,.btn{cursor:pointer;font:inherit;color:#122a5a;background:linear-gradient(#fff58c,#ffda28 58%,#ffac14);border:2.5px solid #122a5a;border-radius:50px;padding:8px 16px;box-shadow:inset 0 2px 0 #fffc,0 3px 0 #122a5a;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.alt{background:linear-gradient(#fff,#d8f0ff)}
+button:active,.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #122a5a}
+.title{font-size:clamp(18px,3.2vw,26px);background:linear-gradient(#fff28f,#ffca32);border:2.5px solid #122a5a;border-radius:18px;padding:5px 16px;box-shadow:0 3px 0 #122a5a}
+.hud{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{background:linear-gradient(#fffef4,#ffe998);border:2.5px solid #122a5a;border-radius:24px;padding:6px 12px;box-shadow:0 2px 0 #122a5a;font-size:14px}
+main{width:min(96vw,1080px);padding:8px 0 32px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;width:100%}
+.cat{background:linear-gradient(180deg,#fffef8,#e3f4ff);border:3px solid #122a5a;border-radius:22px;padding:14px;box-shadow:0 5px 0 #122a5a26;display:flex;flex-direction:column;gap:8px;text-align:center}
+.cat h3{margin:0;font-size:18px}
+.cat small{font-size:12px;color:#3d5c8c}
+.pc-badge{display:inline-block;background:#122a5a;color:#ffe666;border-radius:12px;padding:3px 9px;font-size:11px;margin:0 auto}
+.counts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.counts button{padding:6px 11px;font-size:13px}
+.scenes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:100%}
+.scene-card{background:#fffef8;border:3px solid #122a5a;border-radius:20px;overflow:hidden;padding:0 0 10px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 5px 0 #122a5a26}
+.scene-card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-bottom:3px solid #122a5a}
+.scene-card span{font-size:14px;padding:0 8px}
+#resume-box{background:linear-gradient(#fff8b8,#ffe36e);border:3px solid #122a5a;border-radius:20px;padding:12px 18px;box-shadow:0 4px 0 #122a5a;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
+#play-wrap{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+#board-box{position:relative;width:min(96vw,960px);background:#fffef4;border:3.5px solid #122a5a;border-radius:22px;box-shadow:0 8px 0 #122a5a33;overflow:hidden;touch-action:none}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#preview-ov{position:absolute;inset:0;background:#122a5acc;display:grid;place-items:center;padding:18px;z-index:5}
+#preview-ov img{max-width:92%;max-height:92%;border:4px solid #fff;border-radius:16px;box-shadow:0 8px 28px #0006}
+#win-ov{position:fixed;inset:0;background:#122a5a99;display:grid;place-items:center;z-index:20;padding:16px}
+#win-ov article{background:linear-gradient(#fffef8,#e3f4ff);border:3.5px solid #122a5a;border-radius:26px;padding:24px;text-align:center;max-width:420px;width:100%;box-shadow:0 8px 0 #122a5a}
+#win-ov h2{margin:0 0 8px;background:linear-gradient(#fff38c,#ffcb2f);border:2.5px solid #122a5a;border-radius:14px;padding:6px 12px}
+#win-ov .row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.controls-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+</style>
+</head>
+<body>
+<header>
+  <a href="juegos.html" class="btn alt">☰ Menú</a>
+  <div class="title">🧩 Lolo Rompecabezas</div>
+  <div class="hud">
+    <span class="pill" id="stat-info">Elegí dificultad</span>
+    <span class="pill" id="stat-done" hidden>0 / 9</span>
+  </div>
+</header>
+
+<main id="selector">
+  <div id="resume-box" hidden>
+    <span id="resume-txt"></span>
+    <button id="btn-resume">Seguir</button>
+    <button id="btn-fresh" class="alt">Empezar desde cero</button>
+  </div>
+
+  <div class="cats" id="cats-grid"></div>
+
+  <div id="scene-picker" hidden style="width:100%">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+      <div id="pick-title" class="pill"></div>
+      <button class="alt" id="btn-back-cats">← Cambiar dificultad</button>
+    </div>
+    <div class="scenes" id="scenes-grid"></div>
+  </div>
+</main>
+
+<section id="play-wrap" hidden>
+  <div class="controls-row">
+    <button id="btn-eye" class="alt">👁 Ver imagen</button>
+    <button id="btn-shuffle" class="alt">🔀 Mezclar sueltas</button>
+    <button id="btn-change" class="alt">← Otras imágenes</button>
+  </div>
+  <div id="board-box">
+    <canvas id="cv" width="900" height="720"></canvas>
+    <div id="preview-ov" hidden><img id="preview-img" alt="Guía"></div>
+  </div>
+  <small style="color:#122a5a;font-size:13px;padding:0 12px;text-align:center">Arrastrá cada pieza curva hasta su lugar: cuando está cerca se imanta y encastra sola.</small>
+</section>
+
+<div id="win-ov" hidden>
+  <article>
+    <h2>¡Rompecabezas armado!</h2>
+    <p id="win-msg"></p>
+    <div class="row">
+      <button id="btn-next-scene">Siguiente imagen</button>
+      <button id="btn-win-menu" class="alt">Elegir otro</button>
+    </div>
+  </article>
+</div>
+
+<script src="top10-config.js?v=38"></script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const SAVE_KEY='lolo_jigsaw_save'
+const CATEGORIES=[
+  {id:'bebe',label:'Infantil temprano',age:'1–3 años',desc:'Piezas grandes y bien fáciles',pc:false,counts:[[3,3,'9 piezas']]},
+  {id:'pre',label:'Preescolar',age:'3–6 años',desc:'Colores, Lolo y juguetes',pc:false,counts:[[4,3,'12'],[4,4,'16'],[5,5,'25'],[6,6,'36'],[10,6,'60']]},
+  {id:'esc',label:'Escolares',age:'6–9 años',desc:'Desafíos más grandes',pc:false,counts:[[10,10,'100'],[15,10,'150']]},
+  {id:'jov',label:'Jóvenes',age:'10–12 años',desc:'Escenas con muchos detalles',pc:true,counts:[[20,10,'200'],[25,20,'500']]},
+  {id:'adu',label:'Adultos',age:'Experto',desc:'Paisajes y retos grandes',pc:true,counts:[[25,20,'500 piezas']]}
+]
+const SCENES={
+  bebe:[
+    {name:'Lolo en el barrio',src:'assets/platform.webp'},
+    {name:'Lolo Clasificador',src:'assets/game8.jpg'},
+    {name:'Lolo Memoria',src:'assets/game5.jpg'},
+    {name:'Lolo Luces',src:'assets/game9.jpg'}
+  ],
+  pre:[
+    {name:'Rompeladrillos',src:'assets/game3.jpg'},
+    {name:'Lolo Burbujas',src:'assets/game4.jpg'},
+    {name:'Lolo Constructor',src:'assets/game6.jpg'},
+    {name:'Lolo Repartidor',src:'assets/game7.jpg'},
+    {name:'Atrapa Regalos',src:'assets/game2.webp'}
+  ],
+  esc:[
+    {name:'Lolo Flipper',src:'assets/game0.webp'},
+    {name:'Lolo Skate Park',src:'assets/game1.webp'},
+    {name:'Lolo Repartidor',src:'assets/game7.jpg'},
+    {name:'Rompeladrillos',src:'assets/game3.jpg'}
+  ],
+  jov:[
+    {name:'Paseo Skate',src:'assets/game1.webp'},
+    {name:'Ciudad Arcade',src:'assets/game0.webp'},
+    {name:'Parque del Sol',src:'assets/sky1.webp'},
+    {name:'Atardecer',src:'assets/sky2.webp'}
+  ],
+  adu:[
+    {name:'Cielo de Barrio',src:'assets/sky0.webp'},
+    {name:'Parque Luminoso',src:'assets/sky1.webp'},
+    {name:'Noche Violeta',src:'assets/sky2.webp'},
+    {name:'Galería Clara',src:'assets/sky3.webp'}
+  ]
+}
+
+let curCat=null,curCols=3,curRows=3,curSceneIdx=0,img=null
+let pieces=[],hTabs=[],vTabs=[],placed=0,dragging=null,dragOff={x:0,y:0}
+const cv=$('cv'),ctx=cv.getContext('2d')
+let audioCtx=null
+const BX=40,BY=24,BW=820,BH=450,TRAY_Y=492,TRAY_H=210
+
+function chime(ok){
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)()
+    if(audioCtx.state==='suspended')audioCtx.resume()
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain()
+    o.type='sine';o.frequency.value=ok?660:880
+    g.gain.setValueAtTime(0.001,audioCtx.currentTime)
+    g.gain.exponentialRampToValueAtTime(0.14,audioCtx.currentTime+0.02)
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.22)
+    o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.24)
+  }catch{}
+}
+
+function getSave(){
+  try{return JSON.parse(localStorage.getItem(SAVE_KEY)||'null')}catch{return null}
+}
+function setSave(data){
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(data))}catch{}
+}
+
+function renderResume(){
+  const sv=getSave()
+  const box=$('resume-box')
+  if(!sv||!sv.catId){box.hidden=true;return}
+  const cat=CATEGORIES.find(c=>c.id===sv.catId)
+  if(!cat){box.hidden=true;return}
+  box.hidden=false
+  $('resume-txt').textContent=`Tenés guardado: ${cat.label} (${sv.cols*sv.rows} piezas)`
+  $('btn-resume').onclick=()=>startPuzzle(cat,sv.cols,sv.rows,sv.sceneIdx||0)
+  $('btn-fresh').onclick=()=>{try{localStorage.removeItem(SAVE_KEY)}catch{};box.hidden=true}
+}
+
+function renderCats(){
+  $('cats-grid').hidden=false;$('scene-picker').hidden=true
+  const grid=$('cats-grid');grid.innerHTML=''
+  for(const cat of CATEGORIES){
+    const div=document.createElement('div');div.className='cat'
+    div.innerHTML=`<h3>${cat.label}</h3><small>${cat.age} · ${cat.desc}</small>`+(cat.pc?'<span class="pc-badge">💻 Recomendado en PC</span>':'')
+    const row=document.createElement('div');row.className='counts'
+    for(const [cols,rows,lbl] of cat.counts){
+      const b=document.createElement('button');b.textContent=lbl
+      b.onclick=()=>openScenes(cat,cols,rows)
+      row.append(b)
+    }
+    div.append(row);grid.append(div)
+  }
+  renderResume()
+}
+
+function openScenes(cat,cols,rows){
+  curCat=cat;curCols=cols;curRows=rows
+  $('cats-grid').hidden=true;$('scene-picker').hidden=false
+  $('pick-title').textContent=`${cat.label} · ${cols*rows} piezas (${cols}×${rows})`+(cat.pc?' · Recomendado en PC':'')
+  $('stat-info').textContent=`${cat.label} · Elegí una imagen`
+  const sg=$('scenes-grid');sg.innerHTML=''
+  SCENES[cat.id].forEach((sc,idx)=>{
+    const btn=document.createElement('button');btn.className='scene-card'
+    btn.innerHTML=`<img src="${sc.src}" alt="${sc.name}"><span>${sc.name}</span>`
+    btn.onclick=()=>startPuzzle(cat,cols,rows,idx)
+    sg.append(btn)
+  })
+}
+
+$('btn-back-cats').onclick=renderCats
+$('btn-change').onclick=()=>{
+  $('play-wrap').hidden=true;$('selector').hidden=false;$('stat-done').hidden=true
+  $('stat-info').textContent='Elegí dificultad'
+  renderCats()
+}
+$('btn-eye').onclick=()=>{$('preview-ov').hidden=!$('preview-ov').hidden}
+$('preview-ov').onclick=()=>{$('preview-ov').hidden=true}
+$('btn-shuffle').onclick=()=>{shuffleLoose();draw()}
+$('btn-next-scene').onclick=()=>{
+  $('win-ov').hidden=true
+  const list=SCENES[curCat.id]
+  startPuzzle(curCat,curCols,curRows,(curSceneIdx+1)%list.length)
+}
+$('btn-win-menu').onclick=()=>{
+  $('win-ov').hidden=true
+  $('play-wrap').hidden=true;$('selector').hidden=false;$('stat-done').hidden=true
+  renderCats()
+}
+
+// Forma curva clásica de encastre (100% complementaria entre piezas vecinas, sin agujeros)
+// sign = +1 -> palito hacia afuera, sign = -1 -> hueco hacia adentro
+function traceEdge(c,x0,y0,x1,y1,sign,tabSize){
+  if(sign===0){c.lineTo(x1,y1);return}
+  const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)
+  const ux=dx/L,uy=dy/L
+  // Normal saliente para recorrido horario en canvas (Y hacia abajo)
+  const ox=uy*sign,oy=-ux*sign
+  const mid=L*0.5,n=tabSize*0.36,w=tabSize*0.62,h=tabSize*0.92
+  const pt=(s,d)=>[x0+ux*s+ox*d,y0+uy*s+oy*d]
+  const p1=pt(mid-n,0),c1=pt(mid-n*0.65,h*0.05),c2=pt(mid-w,h*0.95),p2=pt(mid,h)
+  const c3=pt(mid+w,h*0.95),c4=pt(mid+n*0.65,h*0.05),p3=pt(mid+n,0)
+  c.lineTo(p1[0],p1[1])
+  c.bezierCurveTo(c1[0],c1[1],c2[0],c2[1],p2[0],p2[1])
+  c.bezierCurveTo(c3[0],c3[1],c4[0],c4[1],p3[0],p3[1])
+  c.lineTo(x1,y1)
+}
+function tracePiece(c,r,col,ox,oy,pw,ph){
+  const x0=ox+col*pw,y0=oy+r*ph
+  const tabSize=Math.min(pw,ph)*0.24
+  const tTop=r===0?0:-vTabs[r-1][col]
+  const tRight=col===curCols-1?0:hTabs[r][col]
+  const tBot=r===curRows-1?0:vTabs[r][col]
+  const tLeft=col===0?0:-hTabs[r][col-1]
+  c.beginPath()
+  c.moveTo(x0,y0)
+  traceEdge(c,x0,y0,x0+pw,y0,tTop,tabSize)
+  traceEdge(c,x0+pw,y0,x0+pw,y0+ph,tRight,tabSize)
+  traceEdge(c,x0+pw,y0+ph,x0,y0+ph,tBot,tabSize)
+  traceEdge(c,x0,y0+ph,x0,y0,tLeft,tabSize)
+  c.closePath()
+}
+
+function buildPuzzle(){
+  const total=curCols*curRows
+  const pw=BW/curCols,ph=BH/curRows
+  hTabs=Array.from({length:curRows},(_,r)=>Array.from({length:curCols-1},(_,c)=>(r+c)%2?1:-1))
+  vTabs=Array.from({length:curRows-1},(_,r)=>Array.from({length:curCols},(_,c)=>(r+c)%2?-1:1))
+  pieces=[];placed=0
+  // Ajustar escala en bandeja para que las pestañas entren cómodas adentro
+  const trayScale=total<=12?0.58:total<=36?0.78:0.95
+  for(let r=0;r<curRows;r++){
+    for(let col=0;col<curCols;col++){
+      const targetX=BX+col*pw,targetY=BY+r*ph
+      pieces.push({
+        r,col,targetX,targetY,pw,ph,
+        x:0,y:0,scale:trayScale,snapped:false
+      })
+    }
+  }
+  shuffleLoose()
+  $('stat-done').hidden=false
+  $('stat-done').textContent=`0 / ${total}`
+  $('stat-info').textContent=`${curCat.label} · ${total} piezas`
+  draw()
+}
+
+function shuffleLoose(){
+  const loose=pieces.filter(p=>!p.snapped)
+  const pw=BW/curCols,ph=BH/curRows
+  const pad=28
+  for(const p of loose){
+    const w=pw*p.scale,h=ph*p.scale
+    p.x=42+Math.random()*Math.max(10,cv.width-84-w)
+    p.y=TRAY_Y+pad+Math.random()*Math.max(10,TRAY_H-pad*2-h)
+  }
+}
+
+function startPuzzle(cat,cols,rows,sceneIdx){
+  curCat=cat;curCols=cols;curRows=rows;curSceneIdx=sceneIdx
+  setSave({catId:cat.id,cols,rows,sceneIdx})
+  const sc=SCENES[cat.id][sceneIdx]
+  $('preview-img').src=sc.src
+  $('selector').hidden=true;$('play-wrap').hidden=false;$('preview-ov').hidden=true
+  img=new Image()
+  img.onload=buildPuzzle
+  img.src=sc.src
+}
+
+function drawPiece(p){
+  const pw=p.pw,ph=p.ph
+  const isFull=p.snapped||p===dragging
+  const cx=p.snapped?p.targetX:p.x
+  const cy=p.snapped?p.targetY:p.y
+  const s=isFull?1:p.scale
+  ctx.save()
+  ctx.translate(cx,cy)
+  ctx.scale(s,s)
+  ctx.translate(-p.col*pw,-p.r*ph)
+  tracePiece(ctx,p.r,p.col,0,0,pw,ph)
+  ctx.save()
+  ctx.clip()
+  ctx.drawImage(img,0,0,BW,BH)
+  ctx.restore()
+  ctx.strokeStyle='#ffffff';ctx.lineWidth=p.snapped?2:3.2;ctx.stroke()
+  ctx.strokeStyle='#122a5a';ctx.lineWidth=p.snapped?1:1.6;ctx.stroke()
+  ctx.restore()
+}
+
+function draw(){
+  if(!img)return
+  ctx.clearRect(0,0,cv.width,cv.height)
+  // Fondo cielo/pasto
+  const g=ctx.createLinearGradient(0,0,0,cv.height)
+  g.addColorStop(0,'#7ed6ff');g.addColorStop(0.72,'#dff6ff');g.addColorStop(1,'#c1eaad')
+  ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height)
+  // Tablero guía
+  ctx.fillStyle='#fffef4';ctx.strokeStyle='#122a5a';ctx.lineWidth=4
+  ctx.beginPath();ctx.roundRect(BX-6,BY-6,BW+12,BH+12,16);ctx.fill();ctx.stroke()
+  ctx.save();ctx.globalAlpha=0.22;ctx.drawImage(img,BX,BY,BW,BH);ctx.restore()
+  // Siluetas suaves del encastre
+  const pw=BW/curCols,ph=BH/curRows
+  ctx.strokeStyle='#122a5a33';ctx.lineWidth=1
+  for(let r=0;r<curRows;r++){
+    for(let col=0;col<curCols;col++){
+      tracePiece(ctx,r,col,BX,BY,pw,ph);ctx.stroke()
+    }
+  }
+  // Bandeja de piezas sueltas
+  ctx.fillStyle='#fff8d6ee';ctx.strokeStyle='#122a5a';ctx.lineWidth=3.5
+  ctx.beginPath();ctx.roundRect(18,TRAY_Y,cv.width-36,TRAY_H,18);ctx.fill();ctx.stroke()
+  // Piezas ya encastradas primero
+  for(const p of pieces)if(p.snapped)drawPiece(p)
+  // Piezas sueltas arriba (la que se arrastra al final)
+  for(const p of pieces)if(!p.snapped&&p!==dragging)drawPiece(p)
+  if(dragging)drawPiece(dragging)
+}
+
+function getPt(e){
+  const rect=cv.getBoundingClientRect()
+  return {x:(e.clientX-rect.left)*cv.width/rect.width,y:(e.clientY-rect.top)*cv.height/rect.height}
+}
+
+cv.onpointerdown=e=>{
+  if(!img)return
+  const pt=getPt(e)
+  for(let i=pieces.length-1;i>=0;i--){
+    const p=pieces[i]
+    if(p.snapped)continue
+    const w=p.pw*p.scale,h=p.ph*p.scale
+    if(pt.x>=p.x-10&&pt.x<=p.x+w+10&&pt.y>=p.y-10&&pt.y<=p.y+h+10){
+      // Al levantar la pieza toma tamaño real (100%) centrada bajo el puntero
+      dragging=p
+      p.x=pt.x-p.pw*0.5
+      p.y=pt.y-p.ph*0.5
+      dragOff={x:p.pw*0.5,y:p.ph*0.5}
+      cv.setPointerCapture(e.pointerId)
+      pieces.splice(i,1);pieces.push(p)
+      draw();return
+    }
+  }
+}
+cv.onpointermove=e=>{
+  if(!dragging)return
+  const pt=getPt(e)
+  dragging.x=pt.x-dragOff.x
+  dragging.y=pt.y-dragOff.y
+  draw()
+}
+cv.onpointerup=()=>{
+  if(!dragging)return
+  const p=dragging;dragging=null
+  const snapDist=Math.max(22,Math.min(p.pw,p.ph)*0.48)
+  if(Math.hypot(p.x-p.targetX,p.y-p.targetY)<=snapDist){
+    p.x=p.targetX;p.y=p.targetY;p.snapped=true;p.scale=1;placed++;chime(true)
+    const total=pieces.length
+    $('stat-done').textContent=`${placed} / ${total}`
+    if(placed>=total){
+      // Guardar récord en Top 10 global si existe
+      const sc=total*10
+      const player=(()=>{try{return (localStorage.getItem('lolo_player_name')||'').trim()}catch{return ''}})()
+      $('win-msg').textContent=`¡Completaste el rompecabezas de ${total} piezas!`+(player?` (${player} · +${sc} pts)`:'')
+      if(player&&window.LOLO_DB_CONFIG){
+        const h={apikey:window.LOLO_DB_CONFIG.anonKey,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}
+        fetch(window.LOLO_DB_CONFIG.url+'/rest/v1/lolo_scores?on_conflict=game,player_name',{
+          method:'POST',headers:h,body:JSON.stringify({game:'Lolo Rompecabezas',player_name:player,score:sc})
+        }).catch(()=>{})
+      }
+      $('win-ov').hidden=false
+    }
+  }
+  draw()
+}
+cv.onlostpointercapture=()=>{dragging=null;draw()}
+
+renderCats()
+</script>
+</body>
+</html>
