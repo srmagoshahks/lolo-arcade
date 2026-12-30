@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), c=$('board').getContext('2d')
 const names=['Lolo Flipper','Lolo Skate Park','Lolo Atrapa Regalos','Lolo Rompeladrillos','Lolo Burbujas','Lolo Memoria','Lolo Constructor','Lolo Repartidor','Lolo Clasificador','Lolo Luces']
 const cats=['arcade','arcade','didactico','arcade','arcade','didactico','didactico','didactico','didactico','didactico']
-let curCat=location.hash==='#arcade'?'arcade':'all'
+let curCat='all'
 const hints=[
  'Lanzá con espacio o el botón. Mové paletas con ← y →. Bajá las 3 tarjetas para +500 y sumá puntos para ganar bolas extra.',
  'Cambiá de carril con ← y →. Saltá con espacio o por las rampas. Llegá a la meta del recorrido con tus 3 vidas.',
@@ -101,14 +101,11 @@ function renderPlayerBar(){
   if(inp)inp.value=''
  }
 }
-const ACTIVE_MODES=new Set([0,3]) // Activos: Lolo Flipper (0) y Lolo Rompeladrillos (3)
 function renderTop(){
  const tabs=$('top-tabs'),ol=$('top-list'),note=$('top-note')
  if(!tabs||!ol)return
- if(!ACTIVE_MODES.has(topTab))topTab=0
  tabs.innerHTML=''
  names.forEach((n,i)=>{
-  if(!ACTIVE_MODES.has(i))return
   if(curCat!=='all'&&cats[i]!==curCat)return
   const b=document.createElement('button')
   b.textContent=n.replace('Lolo ','')
@@ -168,27 +165,16 @@ function applyCatFilter(){
 }
 function menu(){
  state='menu';$('game').hidden=true;$('menu').hidden=false
- const soonSep=$('soon-sep'),topBox=$('top10')
- if(!$('club-match')){
-  const entries=[
-   [5,'match','Match','Combiná figuras'],
-   [0,'garra','Garra','Coleccioná peluches'],
-   [2,'galactico','Galáctico','Defendé la galaxia'],
-   [4,'kermes','Kermés','Apuntá al centro']
-  ]
-  for(const [i,slug,title,sub] of entries){
-   const card=document.createElement('button')
-   card.id='club-'+slug
-   card.className='card coming-soon'
-   card.dataset.cat='arcade'
-   card.disabled=true
-   card.setAttribute('aria-disabled','true')
-   card.innerHTML=`<i aria-hidden="true" style="width:100%;aspect-ratio:1;flex:none;background:url(assets/portadas.png?v=2) ${i%3*50}% ${i<3?0:100}% / 300% 200%;border-bottom:3px solid #122a5a;margin-bottom:16px"></i>LOLO ${title}<small>${sub}</small><span>Próximamente</span>`
-   if(topBox)$('menu').insertBefore(card,topBox);else $('menu').append(card)
-  }
- }
+ const pz=$('pick-puzzle')
+ if(pz)pz.onclick=()=>{location.href='rompecabezas.html'}
  const pw=$('pick-words')
  if(pw)pw.onclick=()=>{location.href='palabras.html'}
+ const pn=$('pick-nums')
+ if(pn)pn.onclick=()=>{location.href='numeros.html'}
+ const pl=$('pick-logic')
+ if(pl)pl.onclick=()=>{location.href='logica.html'}
+ const pp=$('pick-pool')
+ if(pp)pp.onclick=()=>{location.href='pool/index.html'}
  const plat=$('pick-plat')
  if(plat)plat.onclick=()=>{
   mode=-1;$('menu').hidden=true;$('game').hidden=false;$('titlebar').textContent='Lolo sobre ruedas'
@@ -208,22 +194,13 @@ function menu(){
   $('go').focus()
  }
  names.forEach((n,i)=>{
-  const active=ACTIVE_MODES.has(i)
   let el=$('pick'+i)||document.createElement('button')
   const imgSrc=i>=3?'assets/game'+i+'.jpg':'assets/game'+i+'.webp'
   const sub=['Golpeá estrellas y tarjetas','Saltá y esquivá conos','Juntá regalos y ositos','Rebotá con la patineta','Juntá 3 burbujas iguales','Encontrá los pares','Apilá la torre de cajas','Entregá los paquetes','Ordená los juguetes','Repetí las luces'][i]
-  el.id='pick'+i;el.dataset.cat=cats[i]
-  if(active){
-   el.className='card';el.disabled=false;el.removeAttribute('aria-disabled')
-   el.innerHTML='<img alt="" src="'+imgSrc+'">'+n+'<small>'+sub+' · Récord '+best[i]+'</small><span>Jugar</span>'
-   el.onclick=()=>{mode=i;$('menu').hidden=true;$('game').hidden=false;$('titlebar').textContent=n;$('left').hidden=i===5||i===6||i===9;$('right').hidden=i===5||i===6||i===9;$('action').hidden=i===2||i===5||i===8||i===9;$('action').textContent=i===1?'Saltar':i===6?'Soltar':i===7?'↑ / ↓':'Lanzar';init();dialog('ready')}
-   if(soonSep)$('menu').insertBefore(el,soonSep);else $('menu').append(el)
-  }else{
-   el.className='card coming-soon';el.disabled=true;el.setAttribute('aria-disabled','true')
-   el.innerHTML='<img alt="" src="'+imgSrc+'">'+n+'<small>'+sub+'</small><span>Próximamente</span>'
-   el.onclick=null
-   if(topBox)$('menu').insertBefore(el,topBox);else $('menu').append(el)
-  }
+  el.id='pick'+i;el.dataset.cat=cats[i];el.innerHTML='<img alt="" src="'+imgSrc+'">'+n+'<small>'+sub+' · Récord '+best[i]+'</small><span>Jugar</span>'
+  el.onclick=()=>{mode=i;$('menu').hidden=true;$('game').hidden=false;$('titlebar').textContent=n;$('left').hidden=i===5||i===6||i===9;$('right').hidden=i===5||i===6||i===9;$('action').hidden=i===2||i===5||i===8||i===9;$('action').textContent=i===1?'Saltar':i===6?'Soltar':i===7?'↑ / ↓':'Lanzar';init();dialog('ready')}
+  const topBox=$('top10')
+  if(topBox)$('menu').insertBefore(el,topBox);else $('menu').append(el)
  })
  applyCatFilter()
  renderPlayerBar()
