@@ -1,10 +1,16 @@
-# Lolo sobre ruedas · Versión 3 de revisión
+# LOLO Arcade · Pruebas
+
+**[Abrir los 20 juegos de prueba](https://srmagoshahks.github.io/lolo-arcade/juegos.html?pruebas=20)**
+
+El menú de pruebas dice «Pruebas · 20 juegos». Elegí **Todos** y desplazate hacia abajo para ver la lista completa.
+
+La página para clientes usa el repositorio `lolo-arcade2` y mantiene cuatro juegos habilitados. El catálogo debe apuntar a esa versión.
+
+## Pruebas locales
 
 Descomprimí todo en una carpeta. Abrí index.html y pulsá ¡Jugar! Para probar desde un servidor local, ejecutá python -m http.server 8000 --bind 127.0.0.1 en esa carpeta y abrí http://127.0.0.1:8000/.
 
-La aventura original de plataformas (LOLO-sobre-ruedas.html) ya está incluida en esta carpeta, sin modificar su contenido. Contiene 30 niveles y en celulares solicita girar a horizontal. Para volver al salón desde ese juego, usá Atrás en el navegador. Los otros tres juegos se pueden usar en vertical.
-
-Cuando se apruebe la publicación, subí la carpeta completa a un servidor estático, respetando nombres, mayúsculas y assets/. Usá index.html como entrada. Probá las cuatro tarjetas antes de enlazar desde el catálogo.
+La aventura original de plataformas (LOLO-sobre-ruedas.html) ya está incluida en esta carpeta, sin modificar su contenido. Contiene 30 niveles y en celulares solicita girar a horizontal. Para volver al salón desde ese juego, usá Atrás en el navegador.
 
 ## Juegos nuevos
 - Skate Park. Flechas para cambiar de carril, espacio para saltar. Las rampas dan 25 puntos y un salto automático. Las estrellas suman 10. Tres corazones, 32 segundos.
