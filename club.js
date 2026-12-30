@@ -7,7 +7,7 @@ if(['#turbo','#penales'].includes(location.hash))location.replace('juegos.html#a
 // Preserve game indexes for the cover atlas and personal records.
 const mode=Math.max(0,['garra',null,'galactico',null,'kermes','match'].indexOf(location.hash.slice(1)))
 const atlas=new Image(),covers=new Image()
-atlas.src='assets/piezas.png';covers.src='assets/portadas.png'
+atlas.src='assets/piezas.png';covers.src='assets/portadas.png?v=2'
 const R=Math.random, rand=n=>Math.floor(R()*n),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),sin=Math.sin
 function box(x,y,w,h,color,r=10){
  c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()
@@ -67,7 +67,7 @@ const garra={
  },
  tap(){if(!s.dir)s.dir=1},
  draw(dt){
- backdrop('#481392','#e35fb8')
+ backdrop('#59c6ff','#d6f2ff')
  for(let i=0;i<18;i++)box(8+i*20,9,7,7,i%2?'#feec87':'#92ffff')
  box(12,24,336,395,'#1d165b88',24)
  box(25,86,310,298,'#9b7aff55',18)
@@ -125,7 +125,7 @@ const space={
  s.enemyFire=bossArrival+2
  },
  draw(dt){
- steer(dt);backdrop('#0d1046','#67259f')
+ steer(dt);backdrop('#1f4b94','#4ba2ea')
  for(let i=0;i<75;i++)box(i*73%360,(i*97+s.t*(40+i))%500,i%3+1,i%3+1,'#fff9')
  const boss=s.t>=bossArrival
  const bossAge=Math.max(0,s.t-bossArrival)
@@ -165,7 +165,7 @@ const fair={
  if(!s.balls)end('¡Fin de la kermés!')
  },
  draw(dt){
- backdrop('#222270','#c7499f')
+ backdrop('#59c6ff','#ffe8a8')
  for(let i=0;i<10;i++){box(i*36,-12,36,68,i%2?'#ff546f':'#fff5d4',14);box(i*36+13,63,10,10,'#fff8ac')}
  for(let i=0;i<3;i++)box(0,161+118*i,360,15,'#e38d51')
  for(const p of s.items){
@@ -283,7 +283,7 @@ const match={
  if(s.hits&&s.t>=s.due)collapse()
  if(s.until&&s.t>=s.until){s.until=0;settle()}
  const visibleHint=!s.hits&&!s.until&&s.t-s.idle>5?s.hint:null
- backdrop('#2650ac','#a631a7')
+ backdrop('#59c6ff','#dff6ff')
  for(let i=0;i<30;i++)box(i*83%360,i*79%500,3,3,'#fff6')
  box(10,14,111,78,'#152576');box(239,14,111,78,'#152576')
  txt('OBJETIVOS',65,37,13);piece(0,30,63,32);txt(s.need,55,70,16)
@@ -351,7 +351,7 @@ function frame(now){
 $('h1').textContent='LOLO '+titles[mode]
 $('#start').disabled=true
 Promise.all([atlas.decode(),covers.decode()]).then(()=>{
- backdrop('#401594','#150935');cover(mode,0,0,360)
+ backdrop('#59c6ff','#dff6ff');cover(mode,0,0,360)
  panel('LOLO '+titles[mode],tips[mode],'Jugar')
  $('#wallet').textContent='★ '+(saved.coins||0)+' LOLO'
  $('#points').textContent='Récord '+(saved[mode]||0)

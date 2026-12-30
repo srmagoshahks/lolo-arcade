@@ -178,7 +178,7 @@ function menu(){
    card.id='club-'+slug
    card.className='card'
    card.dataset.cat='arcade'
-   card.innerHTML=`<i aria-hidden="true" style="width:100%;aspect-ratio:1;flex:none;background:url(assets/portadas.png) ${i%3*50}% ${i<3?0:100}% / 300% 200%;border-bottom:3px solid #122a5a;margin-bottom:16px"></i>LOLO ${title}<small>${sub}</small><span>Jugar</span>`
+   card.innerHTML=`<i aria-hidden="true" style="width:100%;aspect-ratio:1;flex:none;background:url(assets/portadas.png?v=2) ${i%3*50}% ${i<3?0:100}% / 300% 200%;border-bottom:3px solid #122a5a;margin-bottom:16px"></i>LOLO ${title}<small>${sub}</small><span>Jugar</span>`
    card.onclick=()=>location.href='club.html#'+slug
    anchor.before(card)
   }
