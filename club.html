@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LOLO · Arcade</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 15%,#442387,#100c28 70%);color:white;display:grid;place-items:center;min-height:100svh;font: bold 15px system-ui;text-align:center}
+main{width:min(96vw,460px,64svh);min-width:250px;padding:6px 0}
+header,aside{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:5px 0}
+button,a{background:#43288d;color:white;border:1px solid #ae94ff;border-radius:14px;font:inherit;padding:9px 13px;cursor:pointer;text-decoration:none}
+h1{margin:0;font-size:clamp(15px,4vw,21px)}aside{color:#aafaff;font-size:14px}
+section{position:relative}canvas{display:block;width:100%;border-radius:22px;touch-action:none;box-shadow:0 0 0 2px #927aff,0 16px 50px #05021799}
+article{position:absolute;bottom:4%;left:5%;width:90%;background:#170d39f5;padding:15px;border:1px solid #8972e9;border-radius:20px}
+h2{margin:0;color:#91ffef}p{font-size:14px;margin:8px 0 12px;line-height:1.4}article button{background:#49f2ce;color:#121141;border:0;box-shadow:0 4px #1c928b;width:90%}
+footer{padding-top:12px;font-size:13px;color:#e3dbff;min-height:43px}
+</style>
+<main><header><a href="juegos.html#arcade">‹ Menú</a><h1></h1><button id="pause" aria-label="Pausa">Ⅱ</button></header>
+<aside><span id="points"></span><span id="state"></span><span id="wallet"></span></aside>
+<section><canvas width="720" height="1000"></canvas>
+<article><h2></h2><p></p><button id="start">Jugar</button></article></section>
+<footer></footer></main>
+<script src="club.js"></script></html>

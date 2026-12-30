@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), c=$('board').getContext('2d')
 const names=['Lolo Flipper','Lolo Skate Park','Lolo Atrapa Regalos','Lolo Rompeladrillos','Lolo Burbujas','Lolo Memoria','Lolo Constructor','Lolo Repartidor','Lolo Clasificador','Lolo Luces']
 const cats=['arcade','arcade','didactico','arcade','arcade','didactico','didactico','didactico','didactico','didactico']
-let curCat='all'
+let curCat=location.hash==='#arcade'?'arcade':'all'
 const hints=[
  'Lanzá con espacio o el botón. Mové paletas con ← y →. Bajá las 3 tarjetas para +500 y sumá puntos para ganar bolas extra.',
  'Cambiá de carril con ← y →. Saltá con espacio o por las rampas. Llegá a la meta del recorrido con tus 3 vidas.',
@@ -165,6 +165,24 @@ function applyCatFilter(){
 }
 function menu(){
  state='menu';$('game').hidden=true;$('menu').hidden=false
+ if(!$('club-match')){
+  const entries=[
+   [5,'match','Match','Combiná juguetes'],
+   [0,'garra','Garra','Coleccioná peluches'],
+   [2,'galactico','Galáctico','Defendé la galaxia'],
+   [4,'kermes','Kermés','Apuntá al centro']
+  ]
+  const anchor=$('pick-plat')
+  for(const [i,slug,title,sub] of entries){
+   const card=document.createElement('button')
+   card.id='club-'+slug
+   card.className='card'
+   card.dataset.cat='arcade'
+   card.innerHTML=`<i aria-hidden="true" style="width:100%;aspect-ratio:1;flex:none;background:url(assets/portadas.png) ${i%3*50}% ${i<3?0:100}% / 300% 200%;border-bottom:3px solid #122a5a;margin-bottom:16px"></i>LOLO ${title}<small>${sub}</small><span>Jugar</span>`
+   card.onclick=()=>location.href='club.html#'+slug
+   anchor.before(card)
+  }
+ }
  const pz=$('pick-puzzle')
  if(pz)pz.onclick=()=>{location.href='rompecabezas.html'}
  const pw=$('pick-words')
